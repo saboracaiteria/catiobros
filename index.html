@@ -1127,6 +1127,24 @@
 
             player.x += player.vx;
 
+            // Colisão horizontal sólida com muros altos / barras (type === 'brick' e height > 50)
+            platforms.forEach(p => {
+                if (p.type === 'brick' && p.height > 50) {
+                    if (player.x + player.width > p.x &&
+                        player.x < p.x + p.width &&
+                        player.y + player.height > p.y &&
+                        player.y < p.y + p.height) {
+                        const overlapLeft = (player.x + player.width) - p.x;
+                        const overlapRight = (p.x + p.width) - player.x;
+                        if (overlapLeft < overlapRight && player.vx > 0) {
+                            player.x = p.x - player.width;
+                        } else if (overlapRight < overlapLeft && player.vx < 0) {
+                            player.x = p.x + p.width;
+                        }
+                    }
+                }
+            });
+
             // Atualiza ciclo realista de caminhada e passadas
             const isMoving = Math.abs(player.vx) > 0.1;
             if (isMoving && player.grounded) {
