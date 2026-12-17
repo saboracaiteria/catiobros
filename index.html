@@ -937,6 +937,27 @@
 
             // Grande Peixe Dourado no final do percurso de mais de 8700px!
             goalFish = { x: 8720, y: 310, width: 48, height: 48 };
+
+            // Aumentar o tamanho da fase em 30%
+            const s = 1.30;
+            platforms.forEach(p => {
+                p.x = Math.round(p.x * s);
+                p.width = Math.round(p.width * s);
+                if (p.minX !== undefined) p.minX = Math.round(p.minX * s);
+                if (p.maxX !== undefined) p.maxX = Math.round(p.maxX * s);
+            });
+            enemies.forEach(e => {
+                e.x = Math.round(e.x * s);
+                if (e.minX !== undefined) e.minX = Math.round(e.minX * s);
+                if (e.maxX !== undefined) e.maxX = Math.round(e.maxX * s);
+            });
+            heartItems.forEach(h => {
+                h.x = Math.round(h.x * s);
+            });
+            coinItems.forEach(c => {
+                c.x = Math.round(c.x * s);
+            });
+            goalFish.x = Math.round(goalFish.x * s);
         }
 
         function launchGame() {
