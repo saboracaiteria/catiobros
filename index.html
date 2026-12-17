@@ -1277,7 +1277,7 @@
                     player.y + player.height > h.y &&
                     player.y < h.y + h.height) {
                     h.collected = true;
-                    lives++;
+                    if (lives < 3) lives++;
                     score += 500;
                     updateUI();
                     sfx.coin();
@@ -2641,7 +2641,7 @@
                     if (key === 'power_magnet') player.hasMagnet = true;
                 } else if (item.type === 'consumable') {
                     if (key === 'power_heart') {
-                        lives++;
+                        if (lives < 3) lives++;
                         updateUI();
                         alert('❤️ Vida extra adicionada com sucesso!');
                     }
