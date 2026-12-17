@@ -455,7 +455,7 @@
             <div id="screen-msg">
                 <h2 id="msg-title">CATIO BROS 🐾</h2>
                 <p id="msg-sub">Ajude o gatinho a pular nos ratinhos e alcançar o peixe dourado no final da fase!</p>
-                <button class="start-btn" id="start-btn" onclick="startGame()">JOGAR</button>
+                <button class="start-btn" id="start-btn" onclick="handleEndScreenClick()">JOGAR</button>
             </div>
 
             <canvas id="gameCanvas" width="800" height="450"></canvas>
@@ -817,6 +817,7 @@
 
                 // Fenda 2 e Trecho 3: Cozinha & Despensa
                 { x: 3000, y: 390, width: 1350, height: 60, type: 'ground' },
+                { x: 3150, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 5
                 { x: 3080, y: 280, width: 150, height: 20, type: 'brick' },
                 { x: 3300, y: 190, width: 170, height: 20, type: 'brick' },
                 { x: 3550, y: 270, width: 140, height: 20, type: 'brick' },
@@ -825,6 +826,7 @@
 
                 // Fenda 3 e Trecho 4: Quarto e Estante de Livros
                 { x: 4500, y: 390, width: 1400, height: 60, type: 'ground' },
+                { x: 4680, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 6
                 { x: 4580, y: 300, width: 140, height: 20, type: 'brick' },
                 { x: 4790, y: 210, width: 150, height: 20, type: 'brick' },
                 { x: 5010, y: 130, width: 140, height: 20, type: 'brick' },
@@ -834,6 +836,7 @@
 
                 // Fenda 4 e Trecho 5: Telhado e Chaminés
                 { x: 6050, y: 390, width: 1300, height: 60, type: 'ground' },
+                { x: 6200, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 7
                 { x: 6120, y: 290, width: 150, height: 20, type: 'brick' },
                 { x: 6350, y: 200, width: 160, height: 20, type: 'brick' },
                 { x: 6580, y: 130, width: 150, height: 20, type: 'brick' },
@@ -842,6 +845,7 @@
 
                 // Fenda 5 e Trecho 6: O Grande Sótão dos Troféus
                 { x: 7500, y: 390, width: 1350, height: 60, type: 'ground' },
+                { x: 7650, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 8
                 { x: 7580, y: 280, width: 160, height: 20, type: 'brick' },
                 { x: 7810, y: 190, width: 180, height: 20, type: 'brick' },
                 { x: 8060, y: 130, width: 160, height: 20, type: 'brick' },
@@ -982,10 +986,30 @@
         function moveRight(isDown) { keys.right = isDown; player.facingRight = true; }
         // Correção de escopo para moveRight
 
+        function handleEndScreenClick() {
+            if (gameState === 'gameover') {
+                document.getElementById('screen-msg').style.display = 'none';
+                const startScreen = document.getElementById('start-screen');
+                if (startScreen) startScreen.style.display = 'flex';
+                gameState = 'start';
+                score = 0;
+                lives = 3;
+                coins = parseInt(localStorage.getItem('catio_coins') || '0', 10);
+                currentLevel = 1;
+                updateUI();
+            } else {
+                startGame();
+            }
+        }
+
         function jump() {
             if (isPaused) return;
-            if (gameState === 'start' || gameState === 'gameover' || gameState === 'win' || gameState === 'levelclear') {
+            if (gameState === 'start' || gameState === 'win' || gameState === 'levelclear') {
                 startGame();
+                return;
+            }
+            if (gameState === 'gameover') {
+                handleEndScreenClick();
                 return;
             }
             if (gameState === 'playing') {
