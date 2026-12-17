@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        #tagIde {
+            position: fixed; left: 50%; transform: translateX(-50%); top: max(6px, env(safe-area-inset-top)); right: auto;
+            z-index: 99999; max-width: 220px; text-align: center; line-height: 1.2;
+            background: rgba(2,32,71,.92); color: #7dd3fc; border: 1.5px solid rgba(125,211,252,.75);
+            border-radius: 10px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+            text-decoration: none; opacity: .95; backdrop-filter: blur(4px);
+            box-shadow: 0 4px 14px rgba(0,0,0,.55);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        #tagIde:active { opacity: 1; }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Catio Bros - O Gatinho Aventureiro</title>
+    <style>
+        /* Aviso de rotação de tela */
+        #orientation-warning {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(13, 16, 29, 0.96);
+            z-index: 999999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            color: #fff;
+        }
+        #orientation-warning .rotate-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            animation: rotatePulse 1.5s infinite ease-in-out;
+        }
+        @keyframes rotatePulse {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(90deg) scale(1.15); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        #orientation-warning h2 {
+            font-size: 24px;
+            color: #7dd3fc;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        }
+        #orientation-warning p {
+            font-size: 14px;
+            color: #cbd5e1;
+            max-width: 320px;
+            line-height: 1.4;
+        }
+
+        /* Estilo da Tela Inicial Imersiva */
+        #start-screen {
+            display: flex;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(135deg, #090d1f 0%, #172247 50%, #0d101d 100%);
+            z-index: 999999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px;
+            overflow-y: auto;
+        }
+        #start-screen h1 {
+            font-size: 26px;
+            font-weight: 900;
+            color: #38bdf8;
+            text-shadow: 0 4px 20px rgba(56, 189, 248, 0.5);
+            margin-bottom: 4px;
+        }
+        #start-screen .subtitle {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .start-card {
+            background: rgba(18, 24, 45, 0.9);
+            border: 2px solid rgba(56, 189, 248, 0.4);
+            border-radius: 16px;
+            padding: 16px 20px;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .start-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+        }
+        .feature-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 11px;
+            color: #e2e8f0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+        }
+        #big-start-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: 2px solid #34d399;
+            color: white;
+            font-size: 16px;
+            font-weight: 900;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            width: 100%;
+            text-transform: uppercase;
+        }
+        #big-start-btn:active {
+            transform: scale(0.96);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            margin: 0;
+            padding: 0;
+            background: #0d101d;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        #game-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 0;
+            margin: 0;
+        }
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #5c94fc;
+            overflow: hidden;
+            display: flex;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #5c94fc 0%, #b8c6ff 100%);
+        }
+        .ui-overlay {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 800;
+            text-shadow: 2px 2px 3px rgba(0,0,0,0.8);
+            pointer-events: none;
+            z-index: 20;
+        }
+        .stats-group {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            background: rgba(10, 15, 30, 0.45);
+            padding: 6px 14px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .ui-btn-group {
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            background: rgba(18, 24, 45, 0.85);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            transition: all 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .icon-btn:active {
+            transform: scale(0.92);
+            background: rgba(45, 60, 110, 0.95);
+        }
+        .controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            width: 100%;
+            padding: 12px 18px 18px 18px;
+            background: linear-gradient(to top, rgba(10, 13, 26, 0.82) 0%, rgba(10, 13, 26, 0.4) 60%, transparent 100%);
+            z-index: 30;
+            touch-action: none;
+            pointer-events: none;
+        }
+        .btn-group {
+            display: flex;
+            gap: 14px;
+            pointer-events: auto;
+        }
+        .ctrl-btn {
+            width: 66px;
+            height: 62px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            backdrop-filter: blur(6px);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.45);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ctrl-btn.super-btn {
+            background: linear-gradient(135deg, #ff9f43, #ee5253);
+            border-color: #feca57;
+            font-size: 15px;
+            box-shadow: 0 5px 0 #b33939, 0 0 16px rgba(254, 202, 87, 0.6);
+            letter-spacing: 0.5px;
+        }
+        .ctrl-btn.super-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b33939;
+        }
+        .ctrl-btn.super-btn.ready {
+            animation: pulseSuper 1s infinite alternate;
+        }
+        @keyframes pulseSuper {
+            0% { box-shadow: 0 5px 0 #b33939, 0 0 8px rgba(254, 202, 87, 0.4); }
+            100% { box-shadow: 0 5px 0 #b33939, 0 0 22px rgba(255, 107, 107, 1); }
+        }
+        .ctrl-btn.super-btn.cooldown {
+            opacity: 0.55;
+            filter: grayscale(0.6);
+        }
+        .jump-btn {
+            width: 96px;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            border-color: #f1c40f;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 5px 0 #b35400;
+        }
+        .jump-btn:active {
+            box-shadow: 0 2px 0 #b35400;
+            background: #d35400;
+        }
+        #pause-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 18, 0.75);
+            backdrop-filter: blur(8px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            z-index: 50;
+        }
+        #pause-overlay h2 {
+            font-size: 32px;
+            color: #f1c40f;
+            text-shadow: 0 3px 10px rgba(241, 196, 15, 0.5);
+            letter-spacing: 2px;
+        }
+        .resume-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 14px 34px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #27ae60;
+        }
+        .resume-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #27ae60;
+        }
+        .jump-btn:active {
+            box-shadow: 0 1px 0 #b35400;
+            background: #d35400;
+        }
+        #screen-msg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: rgba(10, 12, 24, 0.92);
+            padding: 24px;
+            border-radius: 16px;
+            border: 3px solid #f1c40f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            z-index: 25;
+            width: 85%;
+            max-width: 380px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+        }
+        #screen-msg h2 {
+            margin: 0;
+            color: #f1c40f;
+            font-size: 24px;
+            text-shadow: 2px 2px 0 #b35400;
+        }
+        #screen-msg p {
+            font-size: 14px;
+            line-height: 1.4;
+            color: #ddd;
+        }
+        .start-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #27ae60;
+            margin-top: 6px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .start-btn:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Aviso de rotação para Modo Horizontal -->
+    <div id="orientation-warning">
+        <div class="rotate-icon"></div>
+        <h2>Gire o Aparelho</h2>
+        <p>O <b>Catio Bros</b> funciona exclusivamente em <b>modo horizontal</b>. Por favor, vire o celular deitado para jogar.</p>
+    </div>
+
+    <!-- Tela Inicial Bonita e Imersiva -->
+    <div id="start-screen">
+        <div class="start-card">
+            <h1>CATIO BROS 🐾</h1>
+            <p class="subtitle">O Gatinho Aventureiro</p>
+            
+            <div class="start-features">
+                <div class="feature-item">⏱️ Tempo Limite nas Fases</div>
+                <div class="feature-item">🏃‍♂️ Avanço Automático</div>
+                <div class="feature-item">🐟 Peixe Dourado</div>
+                <div class="feature-item">🏆 Ranking Global</div>
+            </div>
+
+            <button id="big-start-btn" onclick="launchGame()">JOGAR AGORA 🚀</button>
+            <button id="big-shop-btn" onclick="openShop()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: 2px solid #fbbf24; color: white; font-size: 15px; font-weight: 900; padding: 12px 24px; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); width: 100%; text-transform: uppercase; margin-top: 10px;">LOJA DE SKINS 🐱</button>
+        </div>
+    </div>
+
+    <div id="shop-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(9,13,31,0.96); z-index:9999999; flex-direction:column; align-items:center; justify-content:center; padding:15px; color:#fff; box-sizing:border-box; overflow-y:auto;">
+        <div style="background:rgba(18,24,45,0.98); border:2px solid rgba(56,189,248,0.5); border-radius:16px; padding:20px; max-width:420px; width:100%; text-align:center; box-shadow:0 15px 40px rgba(0,0,0,0.8); max-height:90vh; display:flex; flex-direction:column; box-sizing:border-box; position:relative;">
+            <button onclick="closeShop()" style="position:absolute; top:12px; right:12px; background:#ef4444; border:none; color:white; width:32px; height:32px; border-radius:50%; font-weight:bold; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.4);">✕</button>
+            <h2 style="color:#38bdf8; margin-bottom:4px; font-size:20px;">LOJA & PODERES 🐱🛍️</h2>
+            <p style="color:#94a3b8; font-size:12px; margin-bottom:12px;">Moedas Disponíveis: <span id="shop-coins" style="color:#f59e0b; font-weight:bold;">0</span> 🪙</p>
+            <div id="skins-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:15px; overflow-y:auto; flex:1; padding-right:4px;"></div>
+            <button onclick="closeShop()" style="background:linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border:none; color:white; font-weight:bold; padding:12px; border-radius:10px; cursor:pointer; width:100%; font-size:14px; box-shadow:0 4px 12px rgba(59,130,246,0.4);">VOLTAR AO JOGO</button>
+        </div>
+    </div>
+
+    <a id="tagIde" href="https://saboracaiteria.github.io/AI-Coding-IDE/" target="_blank" rel="noopener">✨ Crie seu mundo →</a>
+
+    <div id="game-wrapper">
+        <div id="game-container">
+            <div class="ui-overlay">
+                <div class="stats-group">
+                    <div>🐱 <span id="score">0</span></div>
+                    <div>❤️ <span id="lives">3</span></div>
+                    <div>🪙 <span id="coins">0</span></div>
+                    <div>⏱️ <span id="timer">60</span>s</div>
+                    <div id="level-badge" style="background: rgba(255,255,255,0.25); padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">🌅 FASE 1</div>
+                </div>
+                <div class="ui-btn-group">
+                    <button class="icon-btn" id="btn-audio" title="Som">🔊</button>
+                    <button class="icon-btn" id="btn-pause" title="Pausar">⏸️</button>
+                </div>
+            </div>
+
+            <div id="pause-overlay">
+                <h2>JOGO PAUSADO ⏸️</h2>
+                <button class="resume-btn" id="btn-resume">CONTINUAR ▶</button>
+                <button class="resume-btn" id="btn-menu" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); margin-top: 10px;">MENU INICIAL</button>
+            </div>
+
+            <div id="screen-msg">
+                <h2 id="msg-title">CATIO BROS 🐾</h2>
+                <p id="msg-sub">Ajude o gatinho a pular nos ratinhos e alcançar o peixe dourado no final da fase!</p>
+                <button class="start-btn" id="start-btn" onclick="handleEndScreenClick()">JOGAR</button>
+            </div>
+
+            <canvas id="gameCanvas" width="800" height="450"></canvas>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="btn-group">
+            <div class="ctrl-btn" id="btn-left">◀</div>
+            <div class="ctrl-btn" id="btn-right">▶</div>
+        </div>
+        <div class="btn-group">
+            <div class="ctrl-btn super-btn ready" id="btn-super" title="Super Poder Turbo (Tecla X ou E)">⚡ RUGIDO</div>
+            <div class="ctrl-btn jump-btn" id="btn-jump">🐱 PULAR</div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Sistema de Redimensionamento Responsivo (Vertical e Horizontal 100% da tela)
+        // Configuração de Resolução Virtual Adaptativa (Amplo campo de visão em retrato e paisagem)
+        const camera = { x: 0, y: 0, width: 800, height: 450 };
+        let virtualWidth = 800;
+        let virtualHeight = 450;
+        let gameScale = 1;
+        let dpr = 1;
+
+        function resizeCanvas() {
+            const container = document.getElementById('game-container') || document.getElementById('game-wrapper') || document.body;
+            const w = (container && container.clientWidth) || window.innerWidth || document.documentElement.clientWidth || 800;
+            const h = (container && container.clientHeight) || window.innerHeight || document.documentElement.clientHeight || 450;
+
+            const safeW = Math.max(w, 320);
+            const safeH = Math.max(h, 240);
+
+            // Suporte HiDPI / Retina: renderização em resolução ultra nítida física
+            dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            canvas.width = Math.round(safeW * dpr);
+            canvas.height = Math.round(safeH * dpr);
+            canvas.style.width = safeW + 'px';
+            canvas.style.height = safeH + 'px';
+
+            if (safeH > safeW) {
+                // Modo Vertical / Retrato (celular em pé):
+                // Define largura virtual adequada (520px) para exibir um campo de visão confortável
+                // com os obstáculos à frente, ratinhos e plataformas em escala proporcional (sem zoom gigante)
+                virtualWidth = 520;
+                gameScale = safeW / virtualWidth;
+                virtualHeight = safeH / gameScale;
+            } else {
+                // Modo Horizontal / Paisagem (widescreen 16:9, 18:9, 20:9):
+                // Altura de referência de 450px e largura adaptativa
+                virtualHeight = 450;
+                gameScale = safeH / virtualHeight;
+                virtualWidth = safeW / gameScale;
+            }
+
+            // Margem inferior dinâmica: em modo vertical os controles touch exigem mais respiro
+            // para que o solo (grama), ratinhos e gatinho fiquem 100% livres e acima dos botões
+            const bottomMargin = (safeH > safeW) ? 175 : 100;
+            camera.y = 390 - (virtualHeight - bottomMargin);
+            camera.width = virtualWidth;
+            camera.height = virtualHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('DOMContentLoaded', resizeCanvas);
+        window.addEventListener('load', resizeCanvas);
+
+        // MOTOR DE ÁUDIO SINTETIZADO (Web Audio API - 100% nativo sem arquivos externos)
+        class AudioFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.bgmTimer = null;
+                this.bgmStep = 0;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                const btn = document.getElementById('btn-audio');
+                if (btn) btn.textContent = this.muted ? '🔇' : '🔊';
+                return this.muted;
+            }
+
+            playTone(freq, duration, type = 'sine', startGain = 0.2, endGain = 0.0001) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                const now = this.ctx.currentTime;
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(startGain, now);
+                gain.gain.exponentialRampToValueAtTime(endGain, now + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            }
+
+            jump() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(260, now);
+                osc.frequency.exponentialRampToValueAtTime(580, now + 0.16);
+
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            }
+
+            doubleJump() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            }
+
+            coin() {
+                if (this.muted) return;
+                this.playTone(987.77, 0.08, 'sine', 0.2); // B5
+                setTimeout(() => {
+                    if (!this.muted) this.playTone(1318.51, 0.22, 'sine', 0.22); // E6
+                }, 80);
+            }
+
+            stomp() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.linearRampToValueAtTime(60, now + 0.15);
+
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+
+            hurt() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.exponentialRampToValueAtTime(80, now + 0.25);
+
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+
+            win() {
+                if (this.muted) return;
+                const fanfare = [523.25, 659.25, 783.99, 1046.50];
+                fanfare.forEach((f, idx) => {
+                    setTimeout(() => {
+                        this.playTone(f, 0.25, 'triangle', 0.3);
+                    }, idx * 130);
+                });
+            }
+
+            superRoar() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                // Efeito sonoro épico de Rugido / Super Poder Cósmico Felino
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc2.type = 'sine';
+
+                osc1.frequency.setValueAtTime(160, now);
+                osc1.frequency.exponentialRampToValueAtTime(750, now + 0.18);
+                osc1.frequency.exponentialRampToValueAtTime(320, now + 0.45);
+
+                osc2.frequency.setValueAtTime(320, now);
+                osc2.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
+                osc2.frequency.exponentialRampToValueAtTime(440, now + 0.45);
+
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.5);
+                osc2.stop(now + 0.5);
+            }
+
+            startBGM() {
+                if (this.bgmTimer) return;
+                const melody = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+                this.bgmTimer = setInterval(() => {
+                    if (!this.muted && gameState === 'playing' && !isPaused) {
+                        const note = melody[this.bgmStep % melody.length];
+                        this.playTone(note, 0.12, 'sine', 0.05);
+                        this.bgmStep++;
+                    }
+                }, 260);
+            }
+        }
+        const sfx = new AudioFX();
+
+        let gameState = 'start'; // start, playing, gameover, win
+        let isPaused = false;
+        let score = 0;
+        let lives = 3;
+        let coins = parseInt(localStorage.getItem('catio_coins') || '0', 10);
+        let currentSkin = localStorage.getItem('catio_skin') || 'orange';
+        const skins = {
+            orange: { name: '🐱 Laranja Clássico', price: 0, type: 'skin', c1: '#ffd8a8', c2: '#f0932b', c3: '#b33939' },
+            grey: { name: '🐱 Cinza Tigrado', price: 20, type: 'skin', c1: '#e2e8f0', c2: '#94a3b8', c3: '#475569' },
+            siamese: { name: '🐱 Siamês Dourado', price: 50, type: 'skin', c1: '#fffbeb', c2: '#f59e0b', c3: '#b45309' },
+            black: { name: '🐱 Gato Preto Místico', price: 100, type: 'skin', c1: '#64748b', c2: '#334155', c3: '#0f172a' },
+            power_jump: { name: '⚡ Pulo Duplo (Permanente)', price: 40, type: 'power', desc: 'Permite saltar duas vezes no ar!' },
+            power_magnet: { name: '🧲 Imã de Moedas', price: 60, type: 'power', desc: 'Atrai moedas e estrelas de longe!' },
+            power_heart: { name: '❤️ Poção de Vida Extra (+1 Vidas)', price: 30, type: 'consumable', desc: 'Ganha +1 vida imediatamente!' }
+        };
+        function getSkinColors() {
+            return skins[currentSkin] || skins.orange;
+        }
+        let currentLevel = 1; // 1: Manhã, 2: Tarde, 3: Noite, 4: Tempestade, 5: Aurora Boreal
+        const MAX_LEVELS = 5;
+
+        // Variáveis de Cronômetro de Fase
+        let levelTimeLeft = 120; // 120 segundos por fase
+        let levelTimerInterval = null;
+
+        const player = {
+            x: 50,
+            y: 250,
+            width: 36,
+            height: 36,
+            vx: 0,
+            vy: 0,
+            speed: 4.2,
+            jumpForce: -10.5,
+            gravity: 0.48,
+            grounded: false,
+            facingRight: true,
+            jumpsLeft: 2,
+            maxJumps: 2,
+            walkCycle: 0,
+            jumpPuffTimer: 0,
+            // Animação de descanso (limpar patinha de frente para a câmera)
+            idleTimer: 0,
+            isLickingPaw: false,
+            lickPhase: 0,
+            // Super Poder Turbo Cósmico
+            superActive: false,
+            superTimer: 0,
+            superCooldown: 0,
+            maxSuperDuration: 240, // ~4 segundos
+            maxSuperCooldown: 400  // ~6.5 segundos
+        };
+
+        const keys = { left: false, right: false };
+
+        // Elementos do mundo
+        let platforms = [];
+        let enemies = [];
+        let coinItems = [];
+        let heartItems = [];
+        let goalFish = {};
+
+        function initLevel() {
+            platforms = [
+                // Trecho 1: Entrada da casa / Jardim
+                { x: 0, y: 390, width: 1400, height: 60, type: 'ground' },
+                { x: 380, y: 160, width: 28, height: 230, type: 'brick' }, // Muro alto 1
+                { x: 260, y: 300, width: 130, height: 20, type: 'brick' },
+                { x: 460, y: 220, width: 150, height: 20, type: 'brick' },
+                { x: 500, y: 184, width: 32, height: 36, vx: 1.2, minX: 460, maxX: 610 }, // Rato na plataforma
+                { x: 680, y: 300, width: 140, height: 20, type: 'brick' },
+                { x: 740, y: 264, width: 32, height: 36, vx: -1.4, minX: 680, maxX: 820 }, // Rato na plataforma
+                { x: 900, y: 220, width: 160, height: 20, type: 'brick' },
+                { x: 950, y: 184, width: 32, height: 36, vx: 1.5, minX: 900, maxX: 1060 }, // Rato na plataforma
+                { x: 1050, y: 150, width: 26, height: 240, type: 'brick' }, // Muro alto 2 (Passagem estreita)
+                { x: 1140, y: 150, width: 140, height: 20, type: 'brick' },
+
+                // Fenda 1 e Trecho 2: Sala de Estar / Arranhadores
+                { x: 1550, y: 390, width: 1300, height: 60, type: 'ground' },
+                { x: 1720, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 3
+                { x: 1620, y: 290, width: 150, height: 20, type: 'brick' },
+                { x: 1850, y: 210, width: 160, height: 20, type: 'brick' },
+                { x: 1900, y: 174, width: 32, height: 36, vx: -1.3, minX: 1850, maxX: 2010 }, // Rato na plataforma
+                { x: 2080, y: 140, width: 130, height: 20, type: 'brick' },
+                { x: 2120, y: 104, width: 32, height: 36, vx: 1.6, minX: 2080, maxX: 2210 }, // Rato na plataforma
+                { x: 2200, y: 180, width: 26, height: 210, type: 'brick' }, // Muro alto 4
+                { x: 2280, y: 220, width: 170, height: 20, type: 'brick' },
+                { x: 2520, y: 300, width: 160, height: 20, type: 'brick' },
+
+                // Fenda 2 e Trecho 3: Cozinha & Despensa
+                { x: 3000, y: 390, width: 1350, height: 60, type: 'ground' },
+                { x: 3150, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 5
+                { x: 3080, y: 280, width: 150, height: 20, type: 'brick' },
+                { x: 3300, y: 190, width: 170, height: 20, type: 'brick' },
+                { x: 3550, y: 270, width: 140, height: 20, type: 'brick' },
+                { x: 3760, y: 190, width: 160, height: 20, type: 'brick' },
+                { x: 4000, y: 270, width: 180, height: 20, type: 'brick' },
+
+                // Fenda 3 e Trecho 4: Quarto e Estante de Livros
+                { x: 4500, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 4620, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 6
+                { x: 4550, y: 280, width: 130, height: 20, type: 'brick' },
+                { x: 4720, y: 200, width: 120, height: 20, type: 'brick' },
+                { x: 4980, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 5150, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 6b
+                { x: 5040, y: 270, width: 130, height: 20, type: 'brick' },
+                { x: 5240, y: 190, width: 140, height: 20, type: 'brick' },
+                { x: 5460, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 5630, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 6c
+                { x: 5520, y: 270, width: 130, height: 20, type: 'brick' },
+                { x: 5720, y: 190, width: 140, height: 20, type: 'brick' },
+
+                // Fenda 4 e Trecho 5: Telhado e Chaminés
+                { x: 5940, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 6110, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 7
+                { x: 6000, y: 270, width: 130, height: 20, type: 'brick' },
+                { x: 6200, y: 190, width: 140, height: 20, type: 'brick' },
+                { x: 6420, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 6590, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 7b
+                { x: 6480, y: 270, width: 130, height: 20, type: 'brick' },
+                { x: 6680, y: 190, width: 140, height: 20, type: 'brick' },
+                { x: 6900, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 7070, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 7c
+                { x: 6960, y: 270, width: 130, height: 20, type: 'brick' },
+                { x: 7160, y: 190, width: 140, height: 20, type: 'brick' },
+
+                // Fenda 5 e Trecho 6: O Grande Sótão dos Troféus
+                { x: 7380, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 7550, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 8
+                { x: 7440, y: 270, width: 130, height: 20, type: 'brick' },
+                { x: 7640, y: 190, width: 140, height: 20, type: 'brick' },
+                { x: 7860, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 8030, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 8b
+                { x: 7920, y: 270, width: 130, height: 20, type: 'brick' },
+                { x: 8120, y: 190, width: 140, height: 20, type: 'brick' },
+                { x: 8340, y: 390, width: 450, height: 60, type: 'ground' },
+                { x: 8510, y: 150, width: 28, height: 240, type: 'brick' }, // Muro alto 8c
+                { x: 8400, y: 270, width: 130, height: 20, type: 'brick' },
+                { x: 8600, y: 190, width: 140, height: 20, type: 'brick' },
+                { x: 8780, y: 360, width: 150, height: 30, type: 'brick' }
+            ];
+
+            enemies = [
+                // Ratos patrulheiros ao longo de toda a fase estendida (8700px)
+                { x: 350, y: 354, width: 32, height: 36, vx: 1.5, minX: 280, maxX: 460 },
+                { x: 700, y: 354, width: 32, height: 36, vx: -1.6, minX: 620, maxX: 780 },
+                { x: 1020, y: 354, width: 32, height: 36, vx: 1.8, minX: 950, maxX: 1100 },
+                { x: 1700, y: 354, width: 32, height: 36, vx: 1.8, minX: 1600, maxX: 1820 },
+                { x: 2200, y: 354, width: 32, height: 36, vx: -1.7, minX: 2100, maxX: 2350 },
+                { x: 2600, y: 354, width: 32, height: 36, vx: 2.0, minX: 2500, maxX: 2750 },
+                { x: 3200, y: 354, width: 32, height: 36, vx: 1.8, minX: 3080, maxX: 3350 },
+                { x: 3650, y: 354, width: 32, height: 36, vx: -2.0, minX: 3550, maxX: 3800 },
+                { x: 4100, y: 354, width: 32, height: 36, vx: 2.1, minX: 4000, maxX: 4250 },
+                { x: 4700, y: 354, width: 32, height: 36, vx: 1.8, minX: 4600, maxX: 4850 },
+                { x: 5150, y: 354, width: 32, height: 36, vx: -2.2, minX: 5050, maxX: 5300 },
+                { x: 5600, y: 354, width: 32, height: 36, vx: 2.0, minX: 5500, maxX: 5780 },
+                { x: 6250, y: 354, width: 32, height: 36, vx: 1.9, minX: 6150, maxX: 6400 },
+                { x: 6700, y: 354, width: 32, height: 36, vx: -2.2, minX: 6600, maxX: 6900 },
+                { x: 7700, y: 354, width: 32, height: 36, vx: 2.0, minX: 7580, maxX: 7850 },
+                { x: 8200, y: 354, width: 32, height: 36, vx: -2.3, minX: 8080, maxX: 8380 }
+            ];
+
+            heartItems = [
+                { x: 800, y: 220, width: 24, height: 24, collected: false },
+                { x: 2400, y: 140, width: 24, height: 24, collected: false },
+                { x: 4900, y: 120, width: 24, height: 24, collected: false },
+                { x: 7200, y: 200, width: 24, height: 24, collected: false }
+            ];
+
+            coinItems = [
+                // Moedas de peixinho / petiscos dourados distribuídos
+                { x: 310, y: 250, width: 20, height: 20, collected: false },
+                { x: 510, y: 170, width: 20, height: 20, collected: false },
+                { x: 730, y: 250, width: 20, height: 20, collected: false },
+                { x: 950, y: 170, width: 20, height: 20, collected: false },
+                { x: 1190, y: 100, width: 20, height: 20, collected: false, gold: true },
+
+                { x: 1670, y: 240, width: 20, height: 20, collected: false },
+                { x: 1910, y: 160, width: 20, height: 20, collected: false },
+                { x: 2130, y: 90, width: 20, height: 20, collected: false },
+                { x: 2340, y: 170, width: 20, height: 20, collected: false },
+                { x: 2580, y: 250, width: 20, height: 20, collected: false, gold: true },
+
+                { x: 3130, y: 230, width: 20, height: 20, collected: false },
+                { x: 3360, y: 140, width: 20, height: 20, collected: false },
+                { x: 3610, y: 220, width: 20, height: 20, collected: false },
+                { x: 3820, y: 140, width: 20, height: 20, collected: false },
+                { x: 4060, y: 220, width: 20, height: 20, collected: false, gold: true },
+
+                { x: 4630, y: 250, width: 20, height: 20, collected: false },
+                { x: 4840, y: 160, width: 20, height: 20, collected: false },
+                { x: 5060, y: 80, width: 20, height: 20, collected: false },
+                { x: 5280, y: 170, width: 20, height: 20, collected: false },
+                { x: 5510, y: 250, width: 20, height: 20, collected: false, gold: true },
+                { x: 5730, y: 160, width: 20, height: 20, collected: false },
+
+                { x: 6180, y: 240, width: 20, height: 20, collected: false },
+                { x: 6410, y: 150, width: 20, height: 20, collected: false },
+                { x: 6630, y: 80, width: 20, height: 20, collected: false },
+                { x: 6860, y: 160, width: 20, height: 20, collected: false },
+                { x: 7090, y: 240, width: 20, height: 20, collected: false },
+
+                { x: 7640, y: 230, width: 20, height: 20, collected: false },
+                { x: 7870, y: 140, width: 20, height: 20, collected: false },
+                { x: 8120, y: 80, width: 20, height: 20, collected: false },
+                { x: 8350, y: 160, width: 20, height: 20, collected: false },
+                { x: 8580, y: 240, width: 20, height: 20, collected: false }
+            ];
+
+            // Grande Peixe Dourado no final do percurso de mais de 8700px!
+            goalFish = { x: 8720, y: 310, width: 48, height: 48 };
+        }
+
+        function launchGame() {
+            // Tentar ativar tela cheia (Fullscreen)
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(() => {});
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+
+            // Esconder tela inicial imersiva
+            const startScreen = document.getElementById('start-screen');
+            if (startScreen) startScreen.style.display = 'none';
+
+            // Iniciar o jogo
+            startGame();
+        }
+
+        function startGame() {
+            document.getElementById('screen-msg').style.display = 'none';
+            if (pauseOverlay) pauseOverlay.style.display = 'none';
+            isPaused = false;
+            if (gameState === 'gameover' || gameState === 'win') {
+                score = 0;
+                lives = 3;
+                coins = 0;
+                currentLevel = 1;
+            }
+            player.x = 50;
+            player.y = 250;
+            player.vx = 0;
+            player.vy = 0;
+            gameState = 'playing';
+            initLevel();
+            updateUI();
+            sfx.init();
+            sfx.startBGM();
+
+            // Iniciar o cronômetro da fase (60 segundos)
+            levelTimeLeft = 120;
+            if (levelTimerInterval) clearInterval(levelTimerInterval);
+            levelTimerInterval = setInterval(() => {
+                if (gameState === 'playing' && !isPaused) {
+                    levelTimeLeft--;
+                    const timerEl = document.getElementById('timer');
+                    if (timerEl) timerEl.innerText = levelTimeLeft;
+                    if (levelTimeLeft <= 0) {
+                        clearInterval(levelTimerInterval);
+                        gameState = 'gameover';
+                        sfx.hurt();
+                        showEndScreen("TEMPO ESGOTADO! ⏰", "O tempo acabou antes de alcançar o peixe dourado!", "TENTAR NOVAMENTE");
+                    }
+                }
+            }, 1000);
+        }
+
+        function moveLeft(isDown) { keys.left = isDown; player.facingRight = false; }
+        function moveRight(isDown) { keys.right = isDown; player.facingRight = true; }
+        // Correção de escopo para moveRight
+
+        function handleEndScreenClick() {
+            if (gameState === 'gameover') {
+                document.getElementById('screen-msg').style.display = 'none';
+                const startScreen = document.getElementById('start-screen');
+                if (startScreen) startScreen.style.display = 'flex';
+                gameState = 'start';
+                score = 0;
+                lives = 3;
+                coins = parseInt(localStorage.getItem('catio_coins') || '0', 10);
+                currentLevel = 1;
+                updateUI();
+            } else {
+                startGame();
+            }
+        }
+
+        function jump() {
+            if (isPaused) return;
+            if (gameState === 'start' || gameState === 'win' || gameState === 'levelclear') {
+                startGame();
+                return;
+            }
+            if (gameState === 'gameover') {
+                handleEndScreenClick();
+                return;
+            }
+            if (gameState === 'playing') {
+                if (player.grounded) {
+                    player.vy = player.jumpForce;
+                    player.grounded = false;
+                    player.jumpsLeft = player.maxJumps - 1;
+                    sfx.jump();
+                } else if (player.jumpsLeft > 0) {
+                    // Salto Duplo leve, suave e ágil
+                    player.vy = player.jumpForce * 0.88;
+                    player.jumpsLeft--;
+                    player.jumpPuffTimer = 18;
+                    sfx.doubleJump();
+                }
+            }
+        }
+
+        function bindTouchBtn(elementId, onAction, offAction) {
+            const btn = document.getElementById(elementId);
+            if (!btn) return;
+
+            const handleStart = (e) => {
+                e.preventDefault();
+                onAction();
+            };
+            const handleEnd = (e) => {
+                e.preventDefault();
+                if (offAction) offAction();
+            };
+
+            btn.addEventListener('touchstart', handleStart, { passive: false });
+            btn.addEventListener('touchend', handleEnd, { passive: false });
+            btn.addEventListener('touchcancel', handleEnd, { passive: false });
+            btn.addEventListener('mousedown', handleStart);
+            btn.addEventListener('mouseup', handleEnd);
+            btn.addEventListener('mouseleave', handleEnd);
+        }
+
+        function triggerSuperPower() {
+            if (gameState !== 'playing' || isPaused) return;
+            if (player.superCooldown > 0 || player.superActive) return;
+
+            player.superActive = true;
+            player.superTimer = player.maxSuperDuration;
+            player.superCooldown = player.maxSuperDuration + player.maxSuperCooldown;
+            sfx.superRoar();
+
+            // Expelir ou eliminar ratos próximos com o rugido sônico
+            enemies.forEach(e => {
+                const dist = Math.hypot((player.x + 18) - (e.x + 16), (player.y + 18) - (e.y + 18));
+                if (dist < 260) {
+                    score += 250;
+                    e.dead = true;
+                }
+            });
+            enemies = enemies.filter(e => !e.dead);
+            updateSuperBtnUI();
+        }
+
+        function updateSuperBtnUI() {
+            const btn = document.getElementById('btn-super');
+            if (!btn) return;
+            if (player.superActive) {
+                btn.className = 'ctrl-btn super-btn active';
+                btn.innerText = `🔥 ${(player.superTimer / 60).toFixed(1)}s`;
+            } else if (player.superCooldown > 0) {
+                btn.className = 'ctrl-btn super-btn cooldown';
+                btn.innerText = `⏳ ${(player.superCooldown / 60).toFixed(0)}s`;
+            } else {
+                btn.className = 'ctrl-btn super-btn ready';
+                btn.innerText = '⚡ RUGIDO';
+            }
+        }
+
+        bindTouchBtn('btn-left', () => moveLeft(true), () => moveLeft(false));
+        bindTouchBtn('btn-right', () => moveRight(true), () => moveRight(false));
+        bindTouchBtn('btn-jump', () => jump(), null);
+        bindTouchBtn('btn-super', () => triggerSuperPower(), null);
+
+        window.addEventListener('keydown', e => {
+            const prevent = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+            if (prevent.includes(e.code)) e.preventDefault();
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveLeft(true);
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') moveRight(true);
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') jump();
+            if (e.code === 'KeyX' || e.code === 'KeyE' || e.code === 'KeyF') triggerSuperPower();
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveLeft(false);
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') moveRight(false);
+        });
+
+        function updateUI() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('lives').innerText = lives;
+            document.getElementById('coins').innerText = coins;
+            const badge = document.getElementById('level-badge');
+            if (badge) {
+                const names = [
+                    '🌅 1: MANHÃ',
+                    '🌇 2: TARDE',
+                    '🌙 3: NOITE',
+                    '⚡ 4: TEMPESTADE',
+                    '🌌 5: AURORA BOREAL'
+                ];
+                badge.innerText = names[currentLevel - 1] || 'FASE ' + currentLevel;
+            }
+        }
+
+        function update() {
+            if (gameState !== 'playing' || isPaused) return;
+
+            // Gerenciamento de Super Poder Turbo
+            if (player.superActive) {
+                player.superTimer--;
+                if (player.superTimer <= 0) {
+                    player.superActive = false;
+                }
+            }
+            if (player.superCooldown > 0) {
+                player.superCooldown--;
+            }
+            updateSuperBtnUI();
+
+            const currentSpeed = player.superActive ? player.speed * 1.6 : player.speed;
+
+            // Movimento horizontal
+            player.vx = 0;
+            if (keys.left) {
+                player.vx = -currentSpeed;
+                player.facingRight = false;
+            }
+            if (keys.right) {
+                player.vx = currentSpeed;
+                player.facingRight = true;
+            }
+
+            player.x += player.vx;
+
+            // Colisão horizontal sólida com muros altos / barras (type === 'brick' e height > 50)
+            platforms.forEach(p => {
+                if (p.type === 'brick' && p.height > 50) {
+                    if (player.x + player.width > p.x &&
+                        player.x < p.x + p.width &&
+                        player.y + player.height > p.y &&
+                        player.y < p.y + p.height) {
+                        const overlapLeft = (player.x + player.width) - p.x;
+                        const overlapRight = (p.x + p.width) - player.x;
+                        if (overlapLeft < overlapRight && player.vx > 0) {
+                            player.x = p.x - player.width;
+                        } else if (overlapRight < overlapLeft && player.vx < 0) {
+                            player.x = p.x + p.width;
+                        }
+                    }
+                }
+            });
+
+            // Atualiza ciclo realista de caminhada e passadas
+            const isMoving = Math.abs(player.vx) > 0.1;
+            if (isMoving && player.grounded) {
+                player.walkCycle += player.superActive ? 0.38 : 0.22;
+                player.idleTimer = 0;
+                player.isLickingPaw = false;
+            } else if (!player.grounded) {
+                // Durante o salto estica sutilmente as patas
+                player.walkCycle += 0.08;
+                player.idleTimer = 0;
+                player.isLickingPaw = false;
+            } else {
+                player.walkCycle = 0;
+                // Animação de descanso: após 0.7s parado no chão, o gatinho fica de frente para a câmera e limpa a patinha
+                player.idleTimer++;
+                if (player.idleTimer > 40) {
+                    player.isLickingPaw = true;
+                    player.lickPhase += 0.14;
+                }
+            }
+
+            if (player.jumpPuffTimer > 0) player.jumpPuffTimer--;
+
+            // Limites do mapa
+            if (player.x < 0) player.x = 0;
+
+            // Gravidade e Pulo
+            player.vy += player.gravity;
+            player.y += player.vy;
+
+            player.grounded = false;
+
+            // Colisão com plataformas
+            platforms.forEach(p => {
+                if (player.x + player.width > p.x &&
+                    player.x < p.x + p.width &&
+                    player.y + player.height > p.y &&
+                    player.y + player.height - player.vy <= p.y + 10 &&
+                    player.vy >= 0) {
+                    player.y = p.y - player.height;
+                    player.vy = 0;
+                    player.grounded = true;
+                    player.jumpsLeft = player.maxJumps;
+                }
+            });
+
+            // Movimento e colisão de Inimigos (Ratinhos)
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                const prevX = e.x;
+                // IA de Perseguição: se gatinho estiver próximo (< 240px) e na mesma faixa vertical, persegue
+                const distToPlayer = Math.abs(player.x - e.x);
+                if (distToPlayer < 240 && Math.abs(player.y - e.y) < 60) {
+                    if (player.x < e.x) {
+                        e.x -= Math.abs(e.vx) * 1.3;
+                    } else {
+                        e.x += Math.abs(e.vx) * 1.3;
+                    }
+                } else {
+                    e.x += e.vx;
+                    if (e.x < e.minX || e.x + e.width > e.maxX) e.vx *= -1;
+                }
+
+                if (e.x > prevX) e.facingRight = true;
+                else if (e.x < prevX) e.facingRight = false;
+
+                if (e.dead) {
+                    enemies.splice(i, 1);
+                    continue;
+                }
+
+                // Colisão player com inimigo
+                if (player.x + player.width > e.x &&
+                    player.x < e.x + e.width &&
+                    player.y + player.height > e.y &&
+                    player.y < e.y + e.height) {
+                    if (player.superActive) {
+                        // Super poder ativo: atropela inimigos
+                        score += 300;
+                        enemies.splice(i, 1);
+                        sfx.stomp();
+                    } else if (player.vy > 0 && player.y + player.height - player.vy <= e.y + 10) {
+                        // Derrotou o inimigo pulando em cima
+                        score += 200;
+                        enemies.splice(i, 1);
+                        player.vy = -7;
+                        sfx.stomp();
+                    } else {
+                        // Tomou dano
+                        lives--;
+                        updateUI();
+                        player.x = 50;
+                        player.y = 200;
+                        player.vx = 0;
+                        player.vy = 0;
+                        sfx.hurt();
+                        if (lives <= 0) {
+                            gameState = 'gameover';
+                            showEndScreen("FIM DE JOGO", "O gatinho perdeu todas as vidas! 😿", "TENTAR NOVAMENTE");
+                        }
+                    }
+                }
+            }
+
+            // Coleta de Moedas
+            coinItems.forEach(c => {
+                if (!c.collected &&
+                    player.x + player.width > c.x &&
+                    player.x < c.x + c.width &&
+                    player.y + player.height > c.y &&
+                    player.y < c.y + c.height) {
+                    c.collected = true;
+                    if (c.gold) {
+                        coins += 5;
+                        score += 300;
+                    } else {
+                        coins++;
+                        score += 100;
+                    }
+                    localStorage.setItem('catio_coins', coins);
+                    updateUI();
+                    sfx.coin();
+                }
+            });
+
+            heartItems.forEach(h => {
+                if (!h.collected &&
+                    player.x + player.width > h.x &&
+                    player.x < h.x + h.width &&
+                    player.y + player.height > h.y &&
+                    player.y < h.y + h.height) {
+                    h.collected = true;
+                    if (lives < 3) lives++;
+                    score += 500;
+                    updateUI();
+                    sfx.coin();
+                }
+            });
+
+            // Checar Vitória (Pegar o Peixe)
+            if (player.x + player.width > goalFish.x &&
+                player.x < goalFish.x + goalFish.width &&
+                player.y + player.height > goalFish.y &&
+                player.y < goalFish.y + goalFish.height) {
+                score += 1000;
+                sfx.win();
+                if (currentLevel < MAX_LEVELS) {
+                    gameState = 'levelclear';
+                    currentLevel++;
+                    player.x = 50;
+                    player.y = 200;
+                    player.vx = 0;
+                    player.vy = 0;
+                    player.superActive = false;
+                    player.superTimer = 0;
+                    initLevel();
+                    updateUI();
+                    const phaseNames = [
+                        '',
+                        'MANHÃ 🌅',
+                        'TARDE (PÔR DO SOL) 🌇',
+                        'NOITE ESTRELADA 🌙',
+                        'TEMPESTADE ROXA ⚡',
+                        'AURORA BOREAL MÍSTICA 🌌'
+                    ];
+                    showEndScreen(`FASE ${currentLevel}! 🎉`, `Excelente! Avançando para a fase: ${phaseNames[currentLevel]}`, "PRÓXIMA FASE 🐾");
+                } else {
+                    gameState = 'win';
+                    showEndScreen("ZEROU AS 5 FASES! 👑🏆", `Incrível! Você conquistou todas as 5 fases com o gatinho aventureiro! Pontuação final: ${score}`, "JOGAR NOVAMENTE 🐾");
+                }
+            }
+
+            // Queda no buraco (adaptado ao nível do chão)
+            const deathY = 480;
+            if (player.y > deathY) {
+                lives--;
+                updateUI();
+                player.x = 50;
+                player.y = 200;
+                player.vx = 0;
+                player.vy = 0;
+                sfx.hurt();
+                if (lives <= 0) {
+                    gameState = 'gameover';
+                    showEndScreen("FIM DE JOGO", "O gatinho caiu no buraco! 😿", "TENTAR NOVAMENTE");
+                }
+            }
+
+            // Câmera segue o gatinho centralizada confortavelmente no campo de visão
+            const camLead = Math.min(220, virtualWidth * 0.3);
+            camera.x = player.x - camLead;
+            if (camera.x < 0) camera.x = 0;
+        }
+
+        function showEndScreen(title, sub, btnLabel = "JOGAR") {
+            document.getElementById('msg-title').innerText = title;
+            document.getElementById('msg-sub').innerText = sub;
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) startBtn.innerText = btnLabel;
+            document.getElementById('screen-msg').style.display = 'flex';
+        }
+
+        function drawCat(x, y, facingRight) {
+            const sc = getSkinColors();
+            const time = performance.now() * 0.005;
+            const isMoving = Math.abs(player.vx) > 0.1;
+            const inAir = !player.grounded;
+            
+            // Frequência e ciclo da marcha felina
+            const phase = player.walkCycle;
+            const bodyBob = inAir 
+                ? Math.sin(time * 3) * 1.5 
+                : (isMoving ? Math.abs(Math.sin(phase)) * 2.2 : Math.sin(time * 1.8) * 0.8);
+            
+            // Inclinação corporal suave na corrida e no salto
+            const bodyTilt = inAir 
+                ? (player.vy * 0.035 * (facingRight ? 1 : -1)) 
+                : (isMoving ? (facingRight ? 0.08 : -0.08) : 0);
+            
+            const earTwitch = Math.sin(time * 2.5) * 1.6;
+
+            // Efeito visual leve de Salto Duplo (anel de ar translúcido)
+            if (player.jumpPuffTimer > 0) {
+                const alpha = player.jumpPuffTimer / 18;
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.7})`;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.ellipse(x + 18, y + 36, (20 - player.jumpPuffTimer) * 1.2, 5, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Sombra realista projetada estática no solo ou plataforma abaixo (sem voar junto no ar)
+            let groundY = 390; // solo base padrão
+            for (let i = 0; i < platforms.length; i++) {
+                const p = platforms[i];
+                if (x + 28 > p.x && x + 8 < p.x + p.width && p.y >= y + 30) {
+                    if (p.y < groundY || groundY <= y + 30) {
+                        groundY = p.y;
+                    }
+                }
+            }
+            const distToGround = Math.max(0, groundY - (y + 36));
+            const shadowScale = inAir ? Math.max(0.35, 1 - (distToGround / 220)) : 1;
+            const shadowAlpha = inAir ? Math.max(0.08, 0.28 * (1 - (distToGround / 240))) : 0.28;
+
+            ctx.save();
+            ctx.fillStyle = `rgba(0, 0, 0, ${shadowAlpha})`;
+            ctx.beginPath();
+            ctx.ellipse(x + 18, groundY, 16 * shadowScale, 4.5 * shadowScale, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Aura flamejante e raios quando o Super Poder estiver ativado!
+            if (player.superActive) {
+                const auraPulse = Math.sin(time * 12) * 4;
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 195, 18, ${0.7 + Math.sin(time * 15) * 0.25})`;
+                ctx.lineWidth = 3.5;
+                ctx.shadowColor = '#ff3838';
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.ellipse(x + 18, y + 20, 24 + auraPulse, 18 + auraPulse, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Fagulhas e faíscas cósmicas
+                ctx.fillStyle = '#fffa65';
+                for (let s = 0; s < 4; s++) {
+                    const sparkAngle = time * 8 + (s * (Math.PI / 2));
+                    const sx = (x + 18) + Math.cos(sparkAngle) * (26 + auraPulse);
+                    const sy = (y + 20) + Math.sin(sparkAngle) * (18 + auraPulse);
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            ctx.save();
+            ctx.translate(x + 18, y + 20 + bodyBob);
+            ctx.rotate(bodyTilt);
+
+            const dir = facingRight ? 1 : -1;
+
+            // Se o gato estiver ocioso no chão (repouso), ele vira para a câmera e limpa a patinha
+            if (player.isLickingPaw && !isMoving && !inAir) {
+                ctx.save();
+                // Desenhar gatinho frontal fofo se lambendo e descansando
+                const pawY = Math.sin(player.lickPhase * 2.5) * 3;
+                const headTilt = Math.sin(player.lickPhase) * 0.08;
+
+                // Patinhas traseiras sentadas
+                ctx.fillStyle = '#b33939';
+                ctx.beginPath();
+                ctx.ellipse(-12, 10, 6, 4, -0.2, 0, Math.PI * 2);
+                ctx.ellipse(12, 10, 6, 4, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Botinhas brancas traseiras
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-13, 11, 3.2, 0, Math.PI * 2);
+                ctx.arc(13, 11, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Tronco frontal volumoso e arredondado
+                const fGrad = ctx.createRadialGradient(0, -2, 2, 0, 2, 16);
+                fGrad.addColorStop(0, '#ffd8a8');
+                fGrad.addColorStop(0.5, '#f0932b');
+                fGrad.addColorStop(1, '#b33939');
+                ctx.fillStyle = fGrad;
+                ctx.beginPath();
+                ctx.ellipse(0, 3, 14, 13, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Peitoral branco peludinho
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(0, 5, 7, 9, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Pata esquerda no chão
+                ctx.fillStyle = '#f0932b';
+                ctx.beginPath();
+                ctx.ellipse(-7, 10, 4, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-7, 12, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Pata direita levantada até o focinho (limpando a patinha)
+                ctx.save();
+                ctx.translate(6, 2 + pawY);
+                ctx.rotate(-0.6);
+                ctx.fillStyle = '#f0932b';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 3.8, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, -4, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                // Almofadinha rosa
+                ctx.fillStyle = '#ff7675';
+                ctx.beginPath();
+                ctx.arc(0, -4, 1.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Cauda enroladinha de lado
+                ctx.strokeStyle = '#d35400';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-11, 9);
+                ctx.quadraticCurveTo(-18, 5, -15, -4 + Math.sin(time * 3) * 2);
+                ctx.stroke();
+
+                // Cabeça frontal com leve inclinação carinhosa
+                ctx.save();
+                ctx.translate(0, -9);
+                ctx.rotate(headTilt);
+
+                // Orelhinhas frontais
+                const drawFrontEar = (ex, ey, flip) => {
+                    ctx.fillStyle = '#b33939';
+                    ctx.beginPath();
+                    ctx.moveTo(ex - 4, ey);
+                    ctx.lineTo(ex, ey - 10 + earTwitch);
+                    ctx.lineTo(ex + 4, ey);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffb8b8';
+                    ctx.beginPath();
+                    ctx.moveTo(ex - 2.5, ey);
+                    ctx.lineTo(ex, ey - 7.5 + earTwitch);
+                    ctx.lineTo(ex + 2.5, ey);
+                    ctx.fill();
+                };
+                drawFrontEar(-8, -4, false);
+                drawFrontEar(8, -4, true);
+
+                // Cabeça esférica
+                const headGradF = ctx.createRadialGradient(0, -2, 2, 0, 0, 14);
+                headGradF.addColorStop(0, '#ffeaa7');
+                headGradF.addColorStop(0.65, '#f0932b');
+                headGradF.addColorStop(1, '#b33939');
+                ctx.fillStyle = headGradF;
+                ctx.beginPath();
+                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bochechas peludas frontais
+                ctx.fillStyle = '#ffeaa7';
+                ctx.beginPath();
+                ctx.ellipse(-10, 3, 4, 3, -0.3, 0, Math.PI * 2);
+                ctx.ellipse(10, 3, 4, 3, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Olhinhos felizes e fechadinhos em curva durante a lambida
+                ctx.strokeStyle = '#1e272e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(-4.5, -0.5, 3, 0.2, Math.PI - 0.2, true);
+                ctx.arc(4.5, -0.5, 3, 0.2, Math.PI - 0.2, true);
+                ctx.stroke();
+
+                // Focinho rosado e linguinha
+                ctx.fillStyle = '#ff7675';
+                ctx.beginPath();
+                ctx.arc(0, 3, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Linguinha saindo lambendo
+                ctx.fillStyle = '#ff9ff3';
+                ctx.beginPath();
+                ctx.arc(2.5, 4.5, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bigodes simétricos
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(-4, 3); ctx.lineTo(-15, 1);
+                ctx.moveTo(-4, 4.5); ctx.lineTo(-14, 6);
+                ctx.moveTo(4, 3); ctx.lineTo(15, 1);
+                ctx.moveTo(4, 4.5); ctx.lineTo(14, 6);
+                ctx.stroke();
+
+                ctx.restore(); // Fecha cabeça frontal
+                ctx.restore(); // Fecha modo repouso frontal
+                ctx.restore(); // Fecha translate e rotate do gato
+                return;
+            }
+
+            // Inicia corpo do gato de perfil
+            ctx.save();
+            const drawLeg = (legX, legY, angle, isBack) => {
+                ctx.save();
+                ctx.translate(legX, legY);
+                ctx.rotate(angle);
+                
+                ctx.fillStyle = isBack ? '#c0392b' : '#d35400';
+                ctx.beginPath();
+                ctx.ellipse(0, 4, 3.5, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = isBack ? '#e67e22' : '#f0932b';
+                ctx.beginPath();
+                ctx.ellipse(0, 9, 3.8, 3, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, 10.2, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            };
+
+            // Ângulos das 4 patas com biomecânica felina
+            let fAngle1 = 0, fAngle2 = 0, rAngle1 = 0, rAngle2 = 0;
+            if (inAir) {
+                fAngle1 = dir * -0.55;
+                fAngle2 = dir * -0.35;
+                rAngle1 = dir * 0.45;
+                rAngle2 = dir * 0.65;
+            } else if (isMoving) {
+                fAngle1 = Math.sin(phase) * 0.55;
+                fAngle2 = Math.sin(phase + Math.PI) * 0.55;
+                rAngle1 = Math.sin(phase + 1.2) * 0.5;
+                rAngle2 = Math.sin(phase + 1.2 + Math.PI) * 0.5;
+            }
+
+            // Patas de trás (camada de fundo)
+            drawLeg(dir * -8, 4, rAngle2, true);
+            drawLeg(dir * 6, 4, fAngle2, true);
+
+            // Tronco anatômico felino 3D
+            // Tronco anatômico felino 3D com curvatura escapular e pélvica
+            const bodyGrad = ctx.createRadialGradient(-2, -3, 3, 0, 0, 17);
+            bodyGrad.addColorStop(0, sc.c1);
+            bodyGrad.addColorStop(0.5, sc.c2);
+            bodyGrad.addColorStop(1, sc.c3);
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 17, 11, dir * 0.05, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Músculo da coxa traseira (musculatura anatômica proeminente felina)
+            const thighGrad = ctx.createRadialGradient(dir * -8, -1, 1, dir * -8, 1, 9);
+            thighGrad.addColorStop(0, sc.c1);
+            thighGrad.addColorStop(0.6, sc.c2);
+            thighGrad.addColorStop(1, sc.c3);
+            ctx.fillStyle = thighGrad;
+            ctx.beginPath();
+            ctx.ellipse(dir * -8, 1, 8.5, 9.5, dir * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Músculo da escápula/ombro dianteiro
+            const shoulderGrad = ctx.createRadialGradient(dir * 5, -3, 1, dir * 5, -1, 8);
+            shoulderGrad.addColorStop(0, sc.c1);
+            shoulderGrad.addColorStop(0.65, sc.c2);
+            shoulderGrad.addColorStop(1, sc.c3);
+            ctx.fillStyle = shoulderGrad;
+            ctx.beginPath();
+            ctx.ellipse(dir * 5, -2, 6.5, 7.5, dir * -0.15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Listras tigradas no dorso com curvatura anatômica
+            ctx.strokeStyle = 'rgba(179, 57, 57, 0.55)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-4, -9); ctx.lineTo(-2, -3);
+            ctx.moveTo(2, -10); ctx.lineTo(3, -4);
+            ctx.moveTo(8, -9); ctx.lineTo(7, -3);
+            ctx.stroke();
+
+            // Patas dianteiras (primeiro plano)
+            drawLeg(dir * -10, 5, rAngle1, false);
+            drawLeg(dir * 5, 5, fAngle1, false);
+
+            // Cauda articulada
+            const tailSwing = inAir ? Math.sin(time * 4) * 12 : Math.sin(phase * 1.2 + time) * 7;
+            ctx.strokeStyle = '#d35400';
+            ctx.lineWidth = 4.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            const tBaseX = dir * -13;
+            ctx.moveTo(tBaseX, -1);
+            ctx.bezierCurveTo(
+                tBaseX - (dir * 10), -12 + (tailSwing * 0.4),
+                tBaseX - (dir * 18), -6 + tailSwing,
+                tBaseX - (dir * 15), -18 + tailSwing
+            );
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.6;
+            ctx.beginPath();
+            ctx.moveTo(tBaseX - (dir * 16), -14 + tailSwing);
+            ctx.lineTo(tBaseX - (dir * 15), -18 + tailSwing);
+            ctx.stroke();
+            ctx.lineCap = 'butt';
+
+            // Cabeça fofa e arredondada
+            const headX = dir * 11;
+            const headY = -7;
+            
+            const headGrad = ctx.createRadialGradient(headX - 2, headY - 3, 2, headX, headY, 13);
+            headGrad.addColorStop(0, '#ffeaa7');
+            headGrad.addColorStop(0.65, '#f0932b');
+            headGrad.addColorStop(1, '#b33939');
+            ctx.fillStyle = headGrad;
+            ctx.beginPath();
+            ctx.arc(headX, headY, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Orelhinhas com twitch
+            const drawEar = (baseX, tipX, tipY, innerX) => {
+                ctx.fillStyle = '#b33939';
+                ctx.beginPath();
+                ctx.moveTo(headX + baseX, headY - 7);
+                ctx.lineTo(headX + tipX, headY + tipY + earTwitch);
+                ctx.lineTo(headX + innerX, headY - 4);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffb8b8';
+                ctx.beginPath();
+                ctx.moveTo(headX + baseX + (dir * 1.5), headY - 6);
+                ctx.lineTo(headX + tipX + (dir * -0.5), headY + tipY + earTwitch + 2.5);
+                ctx.lineTo(headX + innerX + (dir * -1.5), headY - 4);
+                ctx.fill();
+            };
+
+            if (facingRight) {
+                drawEar(-6, -4, -18, 1);
+                drawEar(3, 7, -17, 10);
+            } else {
+                drawEar(-10, -7, -17, -3);
+                drawEar(-1, 4, -18, 6);
+            }
+
+            // Olhos 3D com profundidade de esclera, íris esmeralda e reflexo duplo
+            const eyeX = headX + (dir * 4.2);
+            const eyeY = headY - 1;
+            // Contorno e profundidade
+            ctx.fillStyle = '#1e272e';
+            ctx.beginPath();
+            ctx.ellipse(eyeX, eyeY, 3.8, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Íris Esmeralda 3D gradiente
+            const irisGrad = ctx.createRadialGradient(eyeX, eyeY - 1, 0.5, eyeX, eyeY, 3.6);
+            irisGrad.addColorStop(0, '#a8ff78');
+            irisGrad.addColorStop(0.6, '#00b894');
+            irisGrad.addColorStop(1, '#006266');
+            ctx.fillStyle = irisGrad;
+            ctx.beginPath();
+            ctx.ellipse(eyeX + (dir * 0.6), eyeY, 3.2, 4.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pupila vertical felina
+            ctx.fillStyle = '#0a0d10';
+            ctx.beginPath();
+            ctx.ellipse(eyeX + (dir * 0.8), eyeY, 1.1, 3.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Brilho especular primário (luz do ambiente)
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(eyeX + (dir * 0.2), eyeY - 1.8, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Brilho especular secundário suave
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.beginPath();
+            ctx.arc(eyeX + (dir * 1.5), eyeY + 1.6, 0.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Focinho rosado e bochechas
+            ctx.fillStyle = '#ff7675';
+            ctx.beginPath();
+            ctx.arc(headX + (dir * 9), headY + 2.2, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 118, 117, 0.4)';
+            ctx.beginPath();
+            ctx.arc(headX + (dir * 6), headY + 3.8, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bigodes
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(headX + (7 * dir), headY + 2);
+            ctx.lineTo(headX + (18 * dir), headY);
+            ctx.moveTo(headX + (7 * dir), headY + 4);
+            ctx.lineTo(headX + (17 * dir), headY + 6);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawMouse(e) {
+            const x = (typeof e === "object") ? e.x : arguments[0];
+            const y = (typeof e === "object") ? e.y : arguments[1];
+            const vx = (typeof e === "object" && typeof e.vx === "number") ? e.vx : 1.5;
+            const facingRight = (typeof e === "object" && typeof e.facingRight === "boolean") ? e.facingRight : (vx >= 0);
+
+            const time = performance.now() * 0.008;
+            const walkPhase = time * 7 + x * 0.15;
+            const sniff = Math.sin(time * 12 + x) * 1.2;
+            const breathe = Math.sin(time * 3 + x) * 0.8;
+            const bob = Math.abs(Math.sin(walkPhase)) * 1.8;
+
+            ctx.save();
+            ctx.translate(x + 16, y + 26);
+            if (!facingRight) {
+                ctx.scale(-1, 1);
+            }
+
+            // 1. Sombra de contato no chão
+            ctx.fillStyle = "rgba(15, 20, 30, 0.28)";
+            ctx.beginPath();
+            ctx.ellipse(0, 11, 15 - bob * 0.8, 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Cauda rosada ondulante e articulada
+            ctx.strokeStyle = "#e0929f";
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            const tWave1 = Math.sin(time * 6 + x) * 4;
+            const tWave2 = Math.cos(time * 5 + x) * 5;
+            ctx.beginPath();
+            ctx.moveTo(-13, 3);
+            ctx.bezierCurveTo(-18, 5 + tWave1, -26, 0 + tWave2, -30, -3 + tWave1 * 0.5);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#f8b4c0";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(-25, 0 + tWave2);
+            ctx.quadraticCurveTo(-30, -3 + tWave1 * 0.5, -34, -1);
+            ctx.stroke();
+
+            // 3. Patinhas com marcha alternada e dedinhos rosados
+            const legLeftBack = Math.sin(walkPhase) * 4;
+            const legRightBack = Math.sin(walkPhase + Math.PI) * 4;
+            const legLeftFront = Math.sin(walkPhase + Math.PI * 0.5) * 3.5;
+            const legRightFront = Math.sin(walkPhase + Math.PI * 1.5) * 3.5;
+
+            // Patas traseiras (fundo)
+            ctx.fillStyle = "#ffb3c0";
+            ctx.beginPath();
+            ctx.ellipse(-6 + legLeftBack, 9, 3.2, 2.2, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(6 + legLeftFront, 9.5, 2.6, 1.8, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4. Dorso Peludo Realista com Gradiente Anatômico
+            const bodyGrad = ctx.createRadialGradient(2, -2 - bob, 3, 0, 1 - bob, 16);
+            bodyGrad.addColorStop(0, "#8d99ae");
+            bodyGrad.addColorStop(0.4, "#5c677d");
+            bodyGrad.addColorStop(0.85, "#3b4353");
+            bodyGrad.addColorStop(1, "#252a34");
+            ctx.fillStyle = bodyGrad;
+
+            ctx.beginPath();
+            ctx.moveTo(-13, 2 - bob);
+            ctx.quadraticCurveTo(-15, -9 - bob - breathe, -3, -9 - bob - breathe);
+            ctx.quadraticCurveTo(8, -8 - bob, 11, -1 - bob);
+            ctx.quadraticCurveTo(12, 6 - bob, 0, 7 - bob);
+            ctx.quadraticCurveTo(-11, 7 - bob, -13, 2 - bob);
+            ctx.closePath();
+            ctx.fill();
+
+            // Mechas de pelo sutil
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-6, -7 - bob);
+            ctx.lineTo(-4, -5 - bob);
+            ctx.moveTo(-1, -7.5 - bob);
+            ctx.lineTo(2, -5.5 - bob);
+            ctx.stroke();
+
+            // 5. Patas dianteira e traseira em primeiro plano
+            ctx.fillStyle = "#fca5b3";
+            ctx.beginPath();
+            ctx.ellipse(-5 + legRightBack, 9.8, 3.4, 2.3, 0.1, 0, Math.PI * 2);
+            ctx.ellipse(7 + legRightFront, 10, 2.7, 1.9, -0.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 6. Cabeça afilada e focinho farejador
+            const headX = 9 + sniff * 0.4;
+            const headY = -3 - bob;
+
+            const headGrad = ctx.createRadialGradient(headX - 1, headY - 3, 2, headX, headY, 10);
+            headGrad.addColorStop(0, "#9aa6b8");
+            headGrad.addColorStop(0.6, "#5c677d");
+            headGrad.addColorStop(1, "#333a48");
+            ctx.fillStyle = headGrad;
+
+            ctx.beginPath();
+            ctx.moveTo(headX - 5, headY - 5);
+            ctx.quadraticCurveTo(headX + 5, headY - 6, headX + 9, headY + sniff * 0.5);
+            ctx.quadraticCurveTo(headX + 6, headY + 4, headX - 3, headY + 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Narizinho rosado
+            ctx.fillStyle = "#ff758f";
+            ctx.beginPath();
+            ctx.arc(headX + 9, headY + sniff * 0.5, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 7. Olhinho preto com brilho vítreo
+            ctx.fillStyle = "#0a0a0f";
+            ctx.beginPath();
+            ctx.arc(headX + 3.5, headY - 2.5, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(headX + 4.2, headY - 3.2, 0.8, 0, Math.PI * 2);
+            ctx.arc(headX + 2.8, headY - 1.8, 0.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 8. Orelhinhas translúcidas e espasmo auditivo
+            ctx.fillStyle = "#495262";
+            ctx.beginPath();
+            ctx.ellipse(headX - 4, headY - 8, 4.2, 6, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#e89ea9";
+            ctx.beginPath();
+            ctx.ellipse(headX - 4, headY - 8, 2.6, 4.2, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            const twitch = Math.sin(time * 8 + x * 2) > 0.85 ? 0.8 : 0;
+            ctx.fillStyle = "#5c677d";
+            ctx.beginPath();
+            ctx.ellipse(headX - 1, headY - 7 + twitch, 4.6, 6.5, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffa7b6";
+            ctx.beginPath();
+            ctx.ellipse(headX - 1, headY - 7 + twitch, 3, 4.8, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 9. Bigodes (vibrissas) vibrando
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.lineWidth = 0.75;
+            const wWiggle = Math.sin(time * 16 + x) * 1.5;
+            ctx.beginPath();
+            ctx.moveTo(headX + 7, headY - 0.5);
+            ctx.lineTo(headX + 16, headY - 4 + wWiggle);
+            ctx.moveTo(headX + 8, headY + 1);
+            ctx.lineTo(headX + 17, headY + 1.2 + wWiggle * 0.8);
+            ctx.moveTo(headX + 7, headY + 2);
+            ctx.lineTo(headX + 15, headY + 5 - wWiggle);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function draw() {
+            // Transform de coordenadas consistente:
+            // Limpa o canvas físico e aplica escala virtual + dpr
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.setTransform(gameScale * dpr, 0, 0, gameScale * dpr, 0, 0);
+
+            const time = performance.now() * 0.003;
+
+            ctx.save();
+            // ============================================
+            // 3D SIMULATED ENVIRONMENT & ATMOSPHERE (5 PHASES)
+            // ============================================
+
+            // 1. Degradê de Céu de acordo com a Fase Atual
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, virtualHeight);
+            if (currentLevel === 1) {
+                // FASE 1: MANHÃ (Céu azul cristalino radiante)
+                skyGrad.addColorStop(0, '#3a7bd5');
+                skyGrad.addColorStop(0.65, '#68b8ff');
+                skyGrad.addColorStop(1, '#dff9fb');
+            } else if (currentLevel === 2) {
+                // FASE 2: TARDE / PÔR DO SOL DOURADO (Laranja, rosa, dourado quente)
+                skyGrad.addColorStop(0, '#4a154b');
+                skyGrad.addColorStop(0.35, '#c0392b');
+                skyGrad.addColorStop(0.7, '#e67e22');
+                skyGrad.addColorStop(1, '#f9ca24');
+            } else if (currentLevel === 3) {
+                // FASE 3: NOITE ESTRELADA (Azul marinho profundo, violeta, estrelas e lua)
+                skyGrad.addColorStop(0, '#0a0a23');
+                skyGrad.addColorStop(0.5, '#191970');
+                skyGrad.addColorStop(1, '#2c3e50');
+            } else if (currentLevel === 4) {
+                // FASE 4: TEMPESTADE ROXA E RELÂMPAGOS (Roxo sombrio, magenta elétrico)
+                const flash = Math.sin(time * 8) > 0.94 ? 0.45 : 0;
+                skyGrad.addColorStop(0, flash ? '#6c5ce7' : '#1e1333');
+                skyGrad.addColorStop(0.5, flash ? '#8e44ad' : '#2d1b4e');
+                skyGrad.addColorStop(1, flash ? '#a29bfe' : '#4834d4');
+            } else {
+                // FASE 5: AURORA BOREAL MÍSTICA (Verde esmeralda, ciano e violeta cósmico)
+                skyGrad.addColorStop(0, '#051923');
+                skyGrad.addColorStop(0.4, '#003554');
+                skyGrad.addColorStop(0.8, '#058c42');
+                skyGrad.addColorStop(1, '#00a896');
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, virtualWidth, virtualHeight);
+
+            // 2. Elementos Celestiais: Sol / Lua / Estrelas / Tempestade / Aurora
+            if (currentLevel === 1) {
+                // Sol da Manhã com raios quentes e brilho volumétrico
+                const sunX = virtualWidth * 0.78 - (camera.x * 0.02);
+                const sunY = 70;
+                const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 65);
+                sunGrad.addColorStop(0, 'rgba(255, 255, 220, 1)');
+                sunGrad.addColorStop(0.4, 'rgba(255, 215, 0, 0.45)');
+                sunGrad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+                ctx.fillStyle = sunGrad;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 65, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fffdf0';
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (currentLevel === 2) {
+                // Sol Poente Grandioso avermelhado no horizonte
+                const sunX = virtualWidth * 0.65 - (camera.x * 0.02);
+                const sunY = Math.min(220, virtualHeight * 0.55);
+                const sunGrad = ctx.createRadialGradient(sunX, sunY, 15, sunX, sunY, 110);
+                sunGrad.addColorStop(0, 'rgba(255, 230, 150, 0.95)');
+                sunGrad.addColorStop(0.4, 'rgba(235, 94, 40, 0.5)');
+                sunGrad.addColorStop(1, 'rgba(192, 57, 43, 0)');
+                ctx.fillStyle = sunGrad;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 110, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fff0a5';
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 32, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (currentLevel === 3) {
+                // Lua e Campo de Estrelas cintilantes 3D
+                const moonX = virtualWidth * 0.82 - (camera.x * 0.02);
+                const moonY = 60;
+
+                // Halo místico da Lua
+                const moonHalo = ctx.createRadialGradient(moonX, moonY, 12, moonX, moonY, 70);
+                moonHalo.addColorStop(0, 'rgba(220, 240, 255, 0.6)');
+                moonHalo.addColorStop(0.5, 'rgba(150, 200, 255, 0.2)');
+                moonHalo.addColorStop(1, 'rgba(0, 0, 50, 0)');
+                ctx.fillStyle = moonHalo;
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, 70, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Corpo da Lua
+                ctx.fillStyle = '#f1f2f6';
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cratera sutil 3D
+                ctx.fillStyle = 'rgba(164, 176, 190, 0.35)';
+                ctx.beginPath();
+                ctx.arc(moonX - 5, moonY + 4, 5, 0, Math.PI * 2);
+                ctx.arc(moonX + 7, moonY - 6, 3.5, 0, Math.PI * 2);
+                ctx.arc(moonX + 6, moonY + 7, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Estrelas com twinkle (cintilação física)
+                for (let s = 0; s < 38; s++) {
+                    const starX = ((s * 97 + 25) - (camera.x * 0.03)) % virtualWidth;
+                    const starDrawX = starX < 0 ? starX + virtualWidth : starX;
+                    const starY = (s * 31) % (virtualHeight * 0.65);
+                    const twinkle = (Math.sin(time * 3 + s) + 1) * 0.5;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.3 + twinkle * 0.7})`;
+                    ctx.beginPath();
+                    ctx.arc(starDrawX, starY, 1.2 + twinkle * 0.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (currentLevel === 4) {
+                // Tempestade com nuvens escuras dinâmicas e relâmpagos
+                for (let c = 0; c < 6; c++) {
+                    const cloudX = ((c * 160) - (camera.x * 0.05) + (time * 15)) % (virtualWidth + 120);
+                    ctx.fillStyle = 'rgba(40, 25, 60, 0.65)';
+                    ctx.beginPath();
+                    ctx.ellipse(cloudX, 50 + (c % 2) * 20, 65, 24, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                if (Math.sin(time * 8) > 0.94) {
+                    ctx.strokeStyle = '#f1f2f6';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    const lx = virtualWidth * 0.55 - (camera.x * 0.03);
+                    ctx.moveTo(lx, 20);
+                    ctx.lineTo(lx - 25, 75);
+                    ctx.lineTo(lx + 10, 110);
+                    ctx.lineTo(lx - 35, 180);
+                    ctx.stroke();
+                }
+            } else {
+                // Aurora Boreal Mística ondulante no céu nórdico
+                ctx.save();
+                for (let a = 0; a < 3; a++) {
+                    const waveGrad = ctx.createLinearGradient(0, 30 + a * 35, 0, 140 + a * 35);
+                    waveGrad.addColorStop(0, 'rgba(0, 255, 180, 0)');
+                    waveGrad.addColorStop(0.5, a === 1 ? 'rgba(165, 94, 234, 0.35)' : 'rgba(38, 222, 129, 0.35)');
+                    waveGrad.addColorStop(1, 'rgba(0, 210, 211, 0)');
+                    ctx.fillStyle = waveGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 60 + a * 30);
+                    for (let x = 0; x <= virtualWidth; x += 40) {
+                        const yWave = 60 + a * 30 + Math.sin(x * 0.015 + time * 2 + a) * 25;
+                        ctx.lineTo(x, yWave);
+                    }
+                    ctx.lineTo(virtualWidth, 180);
+                    ctx.lineTo(0, 180);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 3. Camada 3D de Paralaxe Distante: Silhuetas de Montanhas
+            const screenGroundY = 380 - camera.y;
+            const mountainBaseY = Math.max(280, screenGroundY - 40);
+            ctx.save();
+            if (currentLevel === 1) ctx.fillStyle = 'rgba(92, 133, 196, 0.45)';
+            else if (currentLevel === 2) ctx.fillStyle = 'rgba(110, 40, 75, 0.55)';
+            else ctx.fillStyle = 'rgba(15, 20, 45, 0.75)';
+
+            const mOffset = (camera.x * 0.08) % 400;
+            ctx.beginPath();
+            ctx.moveTo(-50, virtualHeight);
+            for (let mx = -100; mx <= virtualWidth + 300; mx += 200) {
+                const px = mx - mOffset;
+                ctx.lineTo(px + 70, mountainBaseY - 95);
+                ctx.lineTo(px + 140, mountainBaseY - 45);
+                ctx.lineTo(px + 200, mountainBaseY - 120);
+            }
+            ctx.lineTo(virtualWidth + 100, virtualHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 4. Camada 3D de Paralaxe Médio: Colinas Suaves e Árvores
+            ctx.save();
+            if (currentLevel === 1) ctx.fillStyle = 'rgba(46, 204, 113, 0.5)';
+            else if (currentLevel === 2) ctx.fillStyle = 'rgba(211, 84, 0, 0.55)';
+            else ctx.fillStyle = 'rgba(20, 35, 60, 0.8)';
+
+            const hOffset = (camera.x * 0.15) % 320;
+            ctx.beginPath();
+            ctx.moveTo(-50, virtualHeight);
+            for (let hx = -100; hx <= virtualWidth + 300; hx += 160) {
+                const px = hx - hOffset;
+                ctx.quadraticCurveTo(px + 80, mountainBaseY - 50, px + 160, mountainBaseY);
+            }
+            ctx.lineTo(virtualWidth + 100, virtualHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 5. Nuvens volumétricas com sombra e paralaxe
+            ctx.fillStyle = currentLevel === 1 
+                ? 'rgba(255, 255, 255, 0.65)' 
+                : (currentLevel === 2 ? 'rgba(255, 210, 200, 0.55)' : 'rgba(130, 150, 190, 0.28)');
+            const cloudTotal = virtualHeight > 600 ? 12 : 8;
+            const skySpan = Math.max(140, (virtualHeight + camera.y) * 0.75);
+            for (let i = 0; i < cloudTotal; i++) {
+                const cloudX = ((i * 220 + 30) - (camera.x * 0.22)) % (virtualWidth + 240);
+                const cloudDrawX = cloudX < -120 ? cloudX + virtualWidth + 240 : cloudX;
+                const cloudY = 30 + (i % 4) * (skySpan / 4);
+
+                // Nuvem com relevo fofinho
+                ctx.beginPath();
+                ctx.arc(cloudDrawX, cloudY, 24, 0, Math.PI * 2);
+                ctx.arc(cloudDrawX + 22, cloudY - 10, 30, 0, Math.PI * 2);
+                ctx.arc(cloudDrawX + 48, cloudY, 22, 0, Math.PI * 2);
+                ctx.arc(cloudDrawX + 24, cloudY + 6, 20, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // ============================================
+            // MUNDO PRINCIPAL (RENDERIZAÇÃO COM CÂMERA 3D)
+            // ============================================
+            ctx.save();
+            ctx.translate(-camera.x, -camera.y);
+
+            // Desenhar Plataformas com efeito 3D em perspectiva (bisel, faces chanfradas e profundidade)
+            platforms.forEach(p => {
+                const depth3D = 6; // Projeção de profundidade 3D em pixels
+
+                if (p.type === 'ground') {
+                    // Face lateral 3D chanfrada
+                    ctx.fillStyle = currentLevel === 3 ? '#1e272e' : '#3e2723';
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x + depth3D, p.y - depth3D);
+                    ctx.lineTo(p.x + p.width + depth3D, p.y - depth3D);
+                    ctx.lineTo(p.x + p.width, p.y);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Superfície superior 3D iluminada
+                    ctx.fillStyle = currentLevel === 1 ? '#2ed573' : (currentLevel === 2 ? '#e67e22' : '#2c3e50');
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x + depth3D, p.y - depth3D);
+                    ctx.lineTo(p.x + p.width + depth3D, p.y - depth3D);
+                    ctx.lineTo(p.x + p.width, p.y);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Preencher terra abaixo do chão de forma aconchegante
+                    const groundBottom = Math.max(p.y + p.height, virtualHeight + camera.y + 350);
+                    const groundGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + 120);
+                    if (currentLevel === 1) {
+                        groundGrad.addColorStop(0, '#5d4037');
+                        groundGrad.addColorStop(0.35, '#4e342e');
+                        groundGrad.addColorStop(1, '#2c1810');
+                    } else if (currentLevel === 2) {
+                        groundGrad.addColorStop(0, '#6d3020');
+                        groundGrad.addColorStop(0.35, '#4a1e15');
+                        groundGrad.addColorStop(1, '#1f0d09');
+                    } else {
+                        groundGrad.addColorStop(0, '#1a252f');
+                        groundGrad.addColorStop(0.35, '#111920');
+                        groundGrad.addColorStop(1, '#080d12');
+                    }
+                    ctx.fillStyle = groundGrad;
+                    ctx.fillRect(p.x, p.y, p.width, groundBottom - p.y);
+
+                    // Grama 3D viva no topo
+                    ctx.fillStyle = currentLevel === 1 ? '#2ed573' : (currentLevel === 2 ? '#d35400' : '#1abc9c');
+                    ctx.fillRect(p.x, p.y, p.width, 9);
+                    ctx.fillStyle = currentLevel === 1 ? '#26af61' : (currentLevel === 2 ? '#ba4c00' : '#16a085');
+                    ctx.fillRect(p.x, p.y + 9, p.width, 4);
+                } else {
+                    // Face superior 3D da plataforma flutuante (ilusão de volume)
+                    ctx.fillStyle = currentLevel === 3 ? '#34495e' : '#f39c12';
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x + depth3D, p.y - depth3D);
+                    ctx.lineTo(p.x + p.width + depth3D, p.y - depth3D);
+                    ctx.lineTo(p.x + p.width, p.y);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Face lateral 3D
+                    ctx.fillStyle = currentLevel === 3 ? '#1a252f' : '#b9770e';
+                    ctx.beginPath();
+                    ctx.moveTo(p.x + p.width, p.y);
+                    ctx.lineTo(p.x + p.width + depth3D, p.y - depth3D);
+                    ctx.lineTo(p.x + p.width + depth3D, p.y + p.height - depth3D);
+                    ctx.lineTo(p.x + p.width, p.y + p.height);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Bloco frontal com gradiente suave
+                    const brickGrad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.height);
+                    if (currentLevel === 3) {
+                        brickGrad.addColorStop(0, '#2c3e50');
+                        brickGrad.addColorStop(1, '#1b2631');
+                    } else {
+                        brickGrad.addColorStop(0, '#ff9f43');
+                        brickGrad.addColorStop(1, '#d35400');
+                    }
+                    ctx.fillStyle = brickGrad;
+                    ctx.fillRect(p.x, p.y, p.width, p.height);
+
+                    // Borda superior iluminada
+                    ctx.fillStyle = currentLevel === 3 ? '#5dade2' : '#fed330';
+                    ctx.fillRect(p.x, p.y, p.width, 4);
+                    // Sombra inferior
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                    ctx.fillRect(p.x, p.y + p.height - 3, p.width, 3);
+                }
+            });
+
+            // Desenhar Moedas/Petiscos com brilho pulsante e rotação 3D simulada
+            coinItems.forEach(c => {
+                if (!c.collected) {
+                    const coinScale = Math.cos(time * 3 + c.x * 0.05);
+                    const coinFloat = Math.sin(time * 3 + c.x) * 4;
+                    const cx = c.x + 10;
+                    const cy = c.y + 10 + coinFloat;
+
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.scale(Math.abs(coinScale) < 0.2 ? 0.2 : coinScale, 1);
+
+                    // Brilho exterior
+                    ctx.fillStyle = 'rgba(254, 211, 48, 0.4)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Moeda dourada 3D
+                    const coinGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 11);
+                    coinGrad.addColorStop(0, '#fff275');
+                    coinGrad.addColorStop(0.7, '#fed330');
+                    coinGrad.addColorStop(1, '#f39c12');
+                    ctx.fillStyle = coinGrad;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Emblema de peixinho na moeda
+                    ctx.fillStyle = '#d35400';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    if (c.gold) {
+                        ctx.fillStyle = 'rgba(255, 215, 0, 0.6)';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        const goldGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 12);
+                        goldGrad.addColorStop(0, '#ffffff');
+                        goldGrad.addColorStop(0.5, '#ffd700');
+                        goldGrad.addColorStop(1, '#ff8c00');
+                        ctx.fillStyle = goldGrad;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 11, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 11px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('⭐', 0, 0);
+                    } else {
+                        ctx.fillStyle = 'rgba(254, 211, 48, 0.4)';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        const coinGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 11);
+                        coinGrad.addColorStop(0, '#fff275');
+                        coinGrad.addColorStop(0.7, '#fed330');
+                        coinGrad.addColorStop(1, '#f39c12');
+                        ctx.fillStyle = coinGrad;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#d35400';
+                        ctx.font = 'bold 11px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('🐟', 0, 0);
+                    }
+
+                    ctx.restore();
+                }
+            });
+
+            heartItems.forEach(h => {
+                if (!h.collected) {
+                    const hFloat = Math.sin(time * 4 + h.x) * 3;
+                    const hx = h.x + 12;
+                    const hy = h.y + 12 + hFloat;
+
+                    ctx.save();
+                    ctx.translate(hx, hy);
+                    ctx.fillStyle = '#ff4757';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 4);
+                    ctx.bezierCurveTo(-10, -6, -14, -2, -14, 4);
+                    ctx.bezierCurveTo(-14, 10, 0, 16, 0, 20);
+                    ctx.bezierCurveTo(0, 16, 14, 10, 14, 4);
+                    ctx.bezierCurveTo(14, -2, 10, -6, 0, 4);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            });
+
+            // Desenhar Peixe Dourado Mágico (Objetivo Final com aura mística)
+            if (goalFish && typeof goalFish.x === 'number') {
+                const fishFloat = Math.sin(time * 2.5) * 6;
+                const fx = goalFish.x;
+                const fy = goalFish.y + fishFloat;
+
+                // Halo luminoso pulsante
+                const auraGrad = ctx.createRadialGradient(fx + 24, fy + 24, 6, fx + 24, fy + 24, 38);
+                auraGrad.addColorStop(0, 'rgba(0, 206, 201, 0.6)');
+                auraGrad.addColorStop(0.5, 'rgba(253, 203, 110, 0.35)');
+                auraGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = auraGrad;
+                ctx.beginPath();
+                ctx.arc(fx + 24, fy + 24, 38, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Corpo do peixe dourado
+                const fishGrad = ctx.createLinearGradient(fx, fy, fx + 40, fy + 30);
+                fishGrad.addColorStop(0, '#ffeaa7');
+                fishGrad.addColorStop(0.5, '#fdcb6e');
+                fishGrad.addColorStop(1, '#e17055');
+                ctx.fillStyle = fishGrad;
+                ctx.beginPath();
+                ctx.ellipse(fx + 20, fy + 20, 22, 14, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cauda articulada
+                const tailSwing = Math.sin(time * 4) * 4;
+                ctx.beginPath();
+                ctx.moveTo(fx + 36, fy + 20);
+                ctx.lineTo(fx + 52, fy + 6 + tailSwing);
+                ctx.lineTo(fx + 44, fy + 20);
+                ctx.lineTo(fx + 52, fy + 34 + tailSwing);
+                ctx.closePath();
+                ctx.fill();
+
+                // Olho do peixe
+                ctx.fillStyle = '#2d3436';
+                ctx.beginPath();
+                ctx.arc(fx + 8, fy + 17, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(fx + 7, fy + 16, 1.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Coroa sobre o peixe dourado
+                ctx.fillStyle = '#f1c40f';
+                ctx.beginPath();
+                ctx.moveTo(fx + 12, fy + 4);
+                ctx.lineTo(fx + 15, fy - 6);
+                ctx.lineTo(fx + 20, fy);
+                ctx.lineTo(fx + 25, fy - 6);
+                ctx.lineTo(fx + 28, fy + 4);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Desenhar Inimigos
+            enemies.forEach(e => drawMouse(e));
+
+            // Desenhar Gatinho Player
+            drawCat(player.x, player.y, player.facingRight);
+
+            ctx.restore(); // Fecha translate câmera
+            ctx.restore(); // Fecha scale global
+        }
+
+        let lastTime = 0;
+        function loop(timestamp) {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // Iniciar tela inicial e nível
+        // Detector de Orientação (Retrato vs Paisagem)
+        function checkOrientation() {
+            const warningEl = document.getElementById('orientation-warning');
+            if (!warningEl) return;
+            if (window.innerHeight > window.innerWidth) {
+                // Em pé (Retrato) -> Exibir aviso para virar
+                warningEl.style.display = 'flex';
+            } else {
+                // Deitado (Paisagem) -> Esconder aviso
+                warningEl.style.display = 'none';
+            }
+        }
+        window.addEventListener('resize', checkOrientation);
+        window.addEventListener('orientationchange', checkOrientation);
+        document.addEventListener('DOMContentLoaded', checkOrientation);
+        setTimeout(checkOrientation, 100);
+
+        resizeCanvas();
+        initLevel();
+        // Começa na tela inicial imersiva de toque (start-screen)
+        const startScreen = document.getElementById('start-screen');
+        if (startScreen) startScreen.style.display = 'flex';
+
+        // Controle de Pausa
+        const pauseOverlay = document.getElementById('pause-overlay');
+        const btnPause = document.getElementById('btn-pause');
+        const btnResume = document.getElementById('btn-resume');
+        const btnAudio = document.getElementById('btn-audio');
+
+        function togglePause() {
+            if (gameState !== 'playing') return;
+            isPaused = !isPaused;
+            if (pauseOverlay) {
+                pauseOverlay.style.display = isPaused ? 'flex' : 'none';
+            }
+            if (btnPause) {
+                btnPause.textContent = isPaused ? '▶' : '⏸️';
+            }
+            if (!isPaused) sfx.init();
+        }
+
+        if (btnPause) {
+            btnPause.addEventListener('click', (e) => { e.stopPropagation(); togglePause(); });
+            btnPause.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); togglePause(); }, { passive: false });
+        }
+        if (btnResume) {
+            btnResume.addEventListener('click', (e) => { e.stopPropagation(); togglePause(); });
+            btnResume.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); togglePause(); }, { passive: false });
+        }
+
+        const btnMenu = document.getElementById('btn-menu');
+        if (btnMenu) {
+            btnMenu.addEventListener('click', (e) => {
+                e.stopPropagation();
+                isPaused = false;
+                if (pauseOverlay) pauseOverlay.style.display = 'none';
+                if (btnPause) btnPause.textContent = '⏸️';
+                gameState = 'start';
+                const startScreen = document.getElementById('start-screen');
+                if (startScreen) startScreen.style.display = 'flex';
+                const screenMsg = document.getElementById('screen-msg');
+                if (screenMsg) screenMsg.style.display = 'flex';
+            });
+            btnMenu.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                isPaused = false;
+                if (pauseOverlay) pauseOverlay.style.display = 'none';
+                if (btnPause) btnPause.textContent = '⏸️';
+                gameState = 'start';
+                const startScreen = document.getElementById('start-screen');
+                if (startScreen) startScreen.style.display = 'flex';
+                const screenMsg = document.getElementById('screen-msg');
+                if (screenMsg) screenMsg.style.display = 'flex';
+            }, { passive: false });
+        }
+
+        // Controle de Áudio Mute
+        if (btnAudio) {
+            btnAudio.addEventListener('click', (e) => { e.stopPropagation(); sfx.toggleMute(); });
+            btnAudio.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); sfx.toggleMute(); }, { passive: false });
+        }
+
+        // Suporte a tecla P para pausar e M para mudo
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'p' || e.key === 'P') togglePause();
+            if (e.key === 'm' || e.key === 'M') sfx.toggleMute();
+        });
+
+        // Fullscreen request global listener on click/touch of buttons/cards
+        document.addEventListener('click', (e) => {
+            const target = e.target;
+            if (target && (target.tagName === 'BUTTON' || target.closest('button') || target.closest('.start-card') || target.closest('.shop-card') || target.classList.contains('interactive'))) {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    const docEl = document.documentElement;
+                    if (docEl.requestFullscreen) {
+                        docEl.requestFullscreen().catch(() => {});
+                    } else if (docEl.webkitRequestFullscreen) {
+                        docEl.webkitRequestFullscreen();
+                    }
+                }
+            }
+        });
+        document.addEventListener('touchstart', (e) => {
+            const target = e.target;
+            if (target && (target.tagName === 'BUTTON' || target.closest('button') || target.closest('.start-card') || target.closest('.shop-card') || target.classList.contains('interactive'))) {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    const docEl = document.documentElement;
+                    if (docEl.requestFullscreen) {
+                        docEl.requestFullscreen().catch(() => {});
+                    } else if (docEl.webkitRequestFullscreen) {
+                        docEl.webkitRequestFullscreen();
+                    }
+                }
+            }
+        }, { passive: true });
+        function openShop() {
+            const shopModal = document.getElementById('shop-modal');
+            if (shopModal) shopModal.style.display = 'flex';
+            updateShopUI();
+        }
+        function closeShop() {
+            const shopModal = document.getElementById('shop-modal');
+            if (shopModal) shopModal.style.display = 'none';
+        }
+        function updateShopUI() {
+            const coinEl = document.getElementById('shop-coins');
+            if (coinEl) coinEl.textContent = coins;
+            const listEl = document.getElementById('skins-list');
+            if (!listEl) return;
+            let html = '';
+            for (let key in skins) {
+                let item = skins[key];
+                let isCurrent = currentSkin === key;
+                let isUnlocked = item.price === 0 || localStorage.getItem('skin_unlocked_' + key) === 'true';
+                if (item.type === 'power' && localStorage.getItem('power_unlocked_' + key) === 'true') {
+                    isUnlocked = true;
+                    isCurrent = true;
+                }
+
+                let subtitle = item.price === 0 ? 'Grátis' : item.price + ' moedas';
+                if (item.desc) subtitle += ' • ' + item.desc;
+
+                let btnHtml = '';
+                if (item.type === 'skin') {
+                    if (isCurrent) {
+                        btnHtml = '<span style="color:#10b981; font-weight:bold; font-size:11px;">EQUIPADO</span>';
+                    } else if (isUnlocked) {
+                        btnHtml = `<button onclick="equipSkin('${key}')" style="background:#3b82f6; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:11px;">EQUIPAR</button>`;
+                    } else {
+                        btnHtml = `<button onclick="buyItem('${key}')" style="background:#f59e0b; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:11px;">COMPRAR</button>`;
+                    }
+                } else if (item.type === 'power') {
+                    if (isUnlocked) {
+                        btnHtml = '<span style="color:#10b981; font-weight:bold; font-size:11px;">ATIVO ⚡</span>';
+                    } else {
+                        btnHtml = `<button onclick="buyItem('${key}')" style="background:#f59e0b; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:11px;">COMPRAR</button>`;
+                    }
+                } else if (item.type === 'consumable') {
+                    btnHtml = `<button onclick="buyItem('${key}')" style="background:#10b981; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:11px;">USAR</button>`;
+                }
+
+                html += `<div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.06); padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.12); gap:10px;">
+                    <div style="text-align:left; flex:1;">
+                        <div style="font-weight:bold; color:#e2e8f0; font-size:13px;">${item.name}</div>
+                        <div style="font-size:11px; color:#94a3b8; margin-top:2px; line-height:1.2;">${subtitle}</div>
+                    </div>
+                    <div>${btnHtml}</div>
+                </div>`;
+            }
+            listEl.innerHTML = html;
+        }
+        function equipSkin(key) {
+            currentSkin = key;
+            localStorage.setItem('catio_skin', currentSkin);
+            updateShopUI();
+            updateUI();
+        }
+        function buyItem(key) {
+            let item = skins[key];
+            if (coins >= item.price) {
+                coins -= item.price;
+                localStorage.setItem('catio_coins', coins);
+                if (item.type === 'skin') {
+                    localStorage.setItem('skin_unlocked_' + key, 'true');
+                    currentSkin = key;
+                    localStorage.setItem('catio_skin', currentSkin);
+                } else if (item.type === 'power') {
+                    localStorage.setItem('power_unlocked_' + key, 'true');
+                    if (key === 'power_jump') player.hasDoubleJump = true;
+                    if (key === 'power_magnet') player.hasMagnet = true;
+                } else if (item.type === 'consumable') {
+                    if (key === 'power_heart') {
+                        if (lives < 3) lives++;
+                        updateUI();
+                        alert('❤️ Vida extra adicionada com sucesso!');
+                    }
+                }
+                updateShopUI();
+                updateUI();
+            } else {
+                alert('Moedas insuficientes!');
+            }
+        }
+
+        loop();
+    </script>
+</body>
+</html>
