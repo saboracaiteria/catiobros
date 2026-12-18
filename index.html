@@ -465,6 +465,7 @@
 
             <button id="big-start-btn" onclick="launchGame()">JOGAR AGORA 🚀</button>
             <button id="big-shop-btn" onclick="openShop()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: 2px solid #fbbf24; color: white; font-size: 15px; font-weight: 900; padding: 12px 24px; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); width: 100%; text-transform: uppercase; margin-top: 10px;">LOJA DE SKINS 🐱</button>
+            <a class="pause-tag" href="https://saboracaiteria.github.io/AI-Coding-IDE/#tagIde" target="_blank" rel="noopener" style="margin-top: 10px;">Crie seus jogos grátis</a>
         </div>
     </div>
 
@@ -814,7 +815,7 @@
             height: 36,
             vx: 0,
             vy: 0,
-            speed: 4.2,
+            speed: 3.7,
             jumpForce: -10.5,
             gravity: 0.48,
             grounded: false,
@@ -2542,10 +2543,24 @@
 
         let lastTime = 0;
         let lastLoopTick = performance.now();
+        const FIXED_STEP = 1000 / 60; // Passo fixo de 60 FPS (independente da taxa de atualização da tela)
+        let accumulator = 0;
 
         function loop(timestamp) {
-            lastLoopTick = performance.now();
-            update();
+            const now = performance.now();
+            lastLoopTick = now;
+            if (!lastTime) lastTime = timestamp;
+            let delta = timestamp - lastTime;
+            lastTime = timestamp;
+            if (delta < 0 || delta > 250) delta = FIXED_STEP;
+            accumulator += delta;
+            let steps = 0;
+            while (accumulator >= FIXED_STEP && steps < 3) {
+                update();
+                accumulator -= FIXED_STEP;
+                steps++;
+            }
+            if (accumulator > FIXED_STEP * 3) accumulator = 0;
             draw();
             requestAnimationFrame(loop);
         }
