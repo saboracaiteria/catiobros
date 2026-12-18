@@ -17,6 +17,51 @@
         }
         #tagIde:hover { filter: brightness(1.12); box-shadow: 0 6px 22px rgba(124,58,237,0.7), 0 0 0 2px rgba(255,255,255,0.25); }
         #tagIde:active { transform: translateX(-50%) scale(0.97); }
+        body.paused #tagIde { display: none !important; }
+
+        /* Tags promocionais dentro do menu de pausa */
+        .pause-links {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            width: 100%;
+            max-width: 320px;
+        }
+        .pause-tag {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            text-decoration: none;
+            color: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.3px;
+            line-height: 1.25;
+            padding: 9px 16px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            border: 1px solid rgba(255,255,255,0.55);
+            box-shadow: 0 4px 16px rgba(37,99,235,0.45);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .pause-tag:active { transform: scale(0.97); }
+        .pause-tag.fps {
+            background: linear-gradient(135deg, #e67e22 0%, #c0392b 100%);
+            box-shadow: 0 4px 16px rgba(192,57,43,0.45);
+        }
+        .pause-tag .sub {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            opacity: 0.92;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Catio Bros - O Gatinho Aventureiro</title>
@@ -455,6 +500,10 @@
                 <h2>JOGO PAUSADO ⏸️</h2>
                 <button class="resume-btn" id="btn-resume">CONTINUAR ▶</button>
                 <button class="resume-btn" id="btn-menu" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); margin-top: 10px;">MENU INICIAL</button>
+                <div class="pause-links">
+                    <a class="pause-tag" href="https://saboracaiteria.github.io/AI-Coding-IDE/#tagIde" target="_blank" rel="noopener">Crie seu mundo</a>
+                    <a class="pause-tag fps" href="https://tiroteio.duckdns.org/" target="_blank" rel="noopener">Tiroteio<span class="sub">multiplayer FPS</span></a>
+                </div>
             </div>
 
             <div id="screen-msg">
@@ -2561,6 +2610,7 @@
             if (pauseOverlay) {
                 pauseOverlay.style.display = isPaused ? 'flex' : 'none';
             }
+            document.body.classList.toggle('paused', isPaused);
             if (btnPause) {
                 btnPause.textContent = isPaused ? '▶' : '⏸️';
             }
@@ -2581,6 +2631,7 @@
             btnMenu.addEventListener('click', (e) => {
                 e.stopPropagation();
                 isPaused = false;
+                document.body.classList.remove('paused');
                 if (pauseOverlay) pauseOverlay.style.display = 'none';
                 if (btnPause) btnPause.textContent = '⏸️';
                 gameState = 'start';
@@ -2593,6 +2644,7 @@
                 e.preventDefault();
                 e.stopPropagation();
                 isPaused = false;
+                document.body.classList.remove('paused');
                 if (pauseOverlay) pauseOverlay.style.display = 'none';
                 if (btnPause) btnPause.textContent = '⏸️';
                 gameState = 'start';
