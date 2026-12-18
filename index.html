@@ -2541,26 +2541,34 @@
             ctx.restore(); // Fecha scale global
         }
 
-        let lastTime = 0;
-        let lastLoopTick = performance.now();
+        let lastTime = performance.now();
+        let lastRafTime = performance.now();
         const FIXED_STEP = 1000 / 60; // Passo fixo de 60 FPS (independente da taxa de atualização da tela)
         let accumulator = 0;
 
-        function loop(timestamp) {
-            const now = performance.now();
-            lastLoopTick = now;
-            if (!lastTime) lastTime = timestamp;
-            let delta = timestamp - lastTime;
-            lastTime = timestamp;
-            if (delta < 0 || delta > 250) delta = FIXED_STEP;
+        // Avança a simulação em passos fixos de 60 FPS com base no tempo real decorrido.
+        // Usa sempre performance.now() (nunca o timestamp do rAF, que pode vir undefined).
+        function advance(now) {
+            if (!Number.isFinite(now)) now = performance.now();
+            if (!Number.isFinite(lastTime)) lastTime = now;
+            let delta = now - lastTime;
+            lastTime = now;
+            if (!Number.isFinite(delta) || delta < 0 || delta > 250) delta = FIXED_STEP;
             accumulator += delta;
+            if (!Number.isFinite(accumulator)) accumulator = 0;
             let steps = 0;
-            while (accumulator >= FIXED_STEP && steps < 3) {
+            while (accumulator >= FIXED_STEP && steps < 4) {
                 update();
                 accumulator -= FIXED_STEP;
                 steps++;
             }
-            if (accumulator > FIXED_STEP * 3) accumulator = 0;
+            if (accumulator > FIXED_STEP * 4) accumulator = 0;
+        }
+
+        function loop() {
+            const now = performance.now();
+            lastRafTime = now;
+            advance(now);
             draw();
             requestAnimationFrame(loop);
         }
@@ -2568,8 +2576,10 @@
         // Watchdog de animação: garante que o jogo continue rodando mesmo quando
         // o requestAnimationFrame fica congelado (WebView/preview em segundo plano).
         setInterval(() => {
-            if (performance.now() - lastLoopTick > 100) {
-                loop(performance.now());
+            const now = performance.now();
+            if (now - lastRafTime > 100) {
+                advance(now);
+                draw();
             }
         }, 16);
 
