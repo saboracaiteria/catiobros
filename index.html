@@ -477,6 +477,7 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        const pauseOverlay = document.getElementById('pause-overlay');
 
         // Sistema de Redimensionamento Responsivo (Vertical e Horizontal 100% da tela)
         // Configuração de Resolução Virtual Adaptativa (Amplo campo de visão em retrato e paisagem)
@@ -2486,11 +2487,22 @@
         }
 
         let lastTime = 0;
+        let lastLoopTick = performance.now();
+
         function loop(timestamp) {
+            lastLoopTick = performance.now();
             update();
             draw();
             requestAnimationFrame(loop);
         }
+
+        // Watchdog de animação: garante que o jogo continue rodando mesmo quando
+        // o requestAnimationFrame fica congelado (WebView/preview em segundo plano).
+        setInterval(() => {
+            if (performance.now() - lastLoopTick > 100) {
+                loop(performance.now());
+            }
+        }, 16);
 
         // Iniciar tela inicial e nível
         // Detector de Orientação (Retrato vs Paisagem)
