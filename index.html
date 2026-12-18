@@ -754,7 +754,7 @@
 
         const player = {
             x: 50,
-            y: 250,
+            y: 200,
             width: 36,
             height: 36,
             vx: 0,
@@ -1227,7 +1227,7 @@
                 if (player.x + player.width > p.x &&
                     player.x < p.x + p.width &&
                     player.y + player.height > p.y &&
-                    player.y + player.height - player.vy <= p.y + 10 &&
+                    player.y + player.height - player.vy <= p.y + 16 &&
                     player.vy >= 0) {
                     player.y = p.y - player.height;
                     player.vy = 0;
